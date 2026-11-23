@@ -16,3 +16,13 @@ export function formatTime12(time: string): string {
   const minPadded = String(m).padStart(2, "0");
   return `${hourPadded}:${minPadded} ${ampm}`;
 }
+
+/**
+ * ponytail: one-line dynamic Cloudinary format + quality + resize optimization
+ */
+export function getOptimizedImageUrl(url?: string | null, width = 400): string {
+  if (!url) return "";
+  if (!url.includes("res.cloudinary.com") || url.includes("/upload/f_auto")) return url;
+  return url.replace("/upload/", `/upload/f_auto,q_auto,w_${width},c_limit/`);
+}
+

@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { OrderStatusBadge } from "./order-status-badge";
 import type { Order } from "@/lib/api";
+import { getOptimizedImageUrl } from "@/lib/utils";
 import {
   Phone,
   MapPin,
@@ -270,7 +271,7 @@ export function OrderDetailsModal({
                   <div className="flex items-center gap-3">
                     {item.image && (
                       <img
-                        src={item.image}
+                        src={getOptimizedImageUrl(item.image, 100)}
                         alt={item.productName}
                         className="h-10 w-10 rounded-md object-cover border border-border"
                       />

@@ -13,6 +13,7 @@ import {
   type Category,
   ApiError,
 } from "@/lib/api";
+import { getOptimizedImageUrl } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -342,7 +343,7 @@ export default function ProductsPage() {
                   {product.image ? (
                     /* eslint-disable-next-line @next/next/no-img-element */
                     <img
-                      src={product.image}
+                      src={getOptimizedImageUrl(product.image, 400)}
                       alt={product.name}
                       className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />
@@ -476,7 +477,7 @@ export default function ProductsPage() {
                             <div className="h-11 w-11 rounded-lg overflow-hidden border bg-muted shrink-0">
                               {/* eslint-disable-next-line @next/next/no-img-element */}
                               <img
-                                src={product.image}
+                                src={getOptimizedImageUrl(product.image, 100)}
                                 alt={product.name}
                                 className="h-full w-full object-cover"
                               />

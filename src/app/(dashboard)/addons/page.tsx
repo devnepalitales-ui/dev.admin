@@ -11,6 +11,7 @@ import {
   type Addon,
   ApiError,
 } from "@/lib/api";
+import { getOptimizedImageUrl } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -267,7 +268,7 @@ export default function AddonsPage() {
                       {addon.image ? (
                         /* eslint-disable-next-line @next/next/no-img-element */
                         <img
-                          src={addon.image}
+                          src={getOptimizedImageUrl(addon.image, 100)}
                           alt={addon.name}
                           className="size-12 rounded-md object-cover"
                         />
