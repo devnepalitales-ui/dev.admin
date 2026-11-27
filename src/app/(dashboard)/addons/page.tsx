@@ -215,29 +215,29 @@ export default function AddonsPage() {
 
   if (loading) {
     return (
-      <div className="flex flex-col gap-4">
+      <div className="space-y-6 pb-8">
         <Skeleton className="h-10 w-48" />
-        <Skeleton className="h-64 w-full" />
+        <Skeleton className="h-64 w-full rounded-xl" />
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-2xl font-bold tracking-tight">Add-ons</h2>
-          <p className="text-muted-foreground">
+    <div className="space-y-6 pb-8">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <h2 className="text-2xl font-bold tracking-tight text-foreground">Add-ons</h2>
+          <p className="text-sm text-muted-foreground tabular-nums">
             {addons.length} extras · images on Cloudinary, data in MongoDB
           </p>
         </div>
-        <Button onClick={openCreate}>
-          <Plus data-icon="inline-start" />
+        <Button size="sm" onClick={openCreate} className="h-8 text-xs gap-2 self-start sm:self-auto cursor-pointer">
+          <Plus className="h-3.5 w-3.5" />
           Add add-on
         </Button>
       </div>
 
-      <Card>
+      <Card className="border-border/60 py-0 gap-0 overflow-hidden">
         <CardContent className="p-0">
           <Table>
             <TableHeader>
