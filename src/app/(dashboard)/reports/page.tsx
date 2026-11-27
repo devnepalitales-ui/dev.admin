@@ -243,23 +243,17 @@ export default function ReportsPage() {
   }, [timeline]);
 
   return (
-    <div className="space-y-6 pb-12">
+    <div className="space-y-6 pb-8">
       {/* ─── Page Header with Mode Switcher & Date/Month Pickers ─── */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h2 className="text-2xl font-bold tracking-tight flex items-center gap-2">
-              <BarChart3 className="h-6 w-6 text-primary" />
-              {reportMode === "daily" ? "Daily Reports & Analytics" : "Monthly Reports & Analytics"}
-            </h2>
-            <Badge variant="outline" className="border-primary/40 text-primary text-xs font-mono">
-              Live Reports
-            </Badge>
-          </div>
-          <p className="text-muted-foreground text-xs sm:text-sm mt-0.5">
+        <div className="space-y-1">
+          <h2 className="text-2xl font-bold tracking-tight text-foreground">
+            {reportMode === "daily" ? "Daily reports" : "Monthly reports"}
+          </h2>
+          <p className="text-muted-foreground text-sm">
             {reportMode === "daily"
-              ? `Gross revenue, orders volume, hourly trend, and top-selling momos for ${formattedDayFull}.`
-              : `Total monthly revenue, order volume, daily performance trend, and top-selling momos for ${formattedMonthFull}.`}
+              ? `Gross revenue, orders volume, hourly trend, and top-selling items for ${formattedDayFull}`
+              : `Total monthly revenue, order volume, daily performance trend, and top-selling items for ${formattedMonthFull}`}
           </p>
         </div>
 
@@ -476,53 +470,44 @@ export default function ReportsPage() {
       </div>
 
       {/* ─── KPI Stats Grid ─── */}
-      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {/* Total Gross Revenue */}
-        <Card className="border-emerald-500/20 bg-emerald-500/5 shadow-xs">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1.5">
-            <CardTitle className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-              {reportMode === "daily" ? "Total Gross Revenue" : "Total Monthly Revenue"}
-            </CardTitle>
-            <div className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-400">
-              <IndianRupee className="h-4 w-4" />
+        <Card className="border-emerald-500/20 bg-emerald-500/5 py-0 gap-0">
+          <CardContent className="p-5 space-y-3">
+            <div className="flex items-center justify-between text-xs text-muted-foreground">
+              <span>{reportMode === "daily" ? "Total gross revenue" : "Total monthly revenue"}</span>
+              <IndianRupee className="h-3.5 w-3.5 text-emerald-500" />
             </div>
-          </CardHeader>
-          <CardContent>
             {loading ? (
-              <Skeleton className="h-8 w-28 my-1" />
+              <Skeleton className="h-8 w-28" />
             ) : (
-              <div className="text-2xl font-bold text-foreground font-mono">
+              <div className="text-2xl font-bold text-foreground font-mono tabular-nums">
                 ₹{summary?.totalRevenue.toLocaleString("en-IN") || 0}
               </div>
             )}
-            <p className="text-[11px] text-muted-foreground mt-1 flex items-center gap-1">
-              <span className="text-emerald-400 font-semibold">•</span>
+            <p className="text-[11px] text-muted-foreground">
               {reportMode === "daily"
-                ? "Excludes cancelled / refunded orders on this day"
+                ? "Excludes cancelled and refunded orders"
                 : `Gross sales across ${formattedMonthFull}`}
             </p>
           </CardContent>
         </Card>
 
         {/* Delivered / Paid Orders */}
-        <Card className="border-border/80 bg-card/60 shadow-xs">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1.5">
-            <CardTitle className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-              {reportMode === "daily" ? "Delivered / Paid Orders" : "Monthly Paid Orders"}
-            </CardTitle>
-            <div className="p-1.5 rounded-lg bg-primary/10 text-primary">
-              <ShoppingBag className="h-4 w-4" />
+        <Card className="border-border/60 py-0 gap-0">
+          <CardContent className="p-5 space-y-3">
+            <div className="flex items-center justify-between text-xs text-muted-foreground">
+              <span>{reportMode === "daily" ? "Paid orders" : "Monthly paid orders"}</span>
+              <ShoppingBag className="h-3.5 w-3.5" />
             </div>
-          </CardHeader>
-          <CardContent>
             {loading ? (
-              <Skeleton className="h-8 w-16 my-1" />
+              <Skeleton className="h-8 w-16" />
             ) : (
-              <div className="text-2xl font-bold text-foreground font-mono">
+              <div className="text-2xl font-bold text-foreground font-mono tabular-nums">
                 {summary?.paidOrdersCount || 0}
               </div>
             )}
-            <p className="text-[11px] text-muted-foreground mt-1">
+            <p className="text-[11px] text-muted-foreground tabular-nums">
               Total placed: <strong className="text-foreground">{summary?.totalOrdersCount || 0}</strong>{" "}
               {reportMode === "daily" ? "orders on this day" : `orders in ${formattedMonthFull}`}
             </p>
@@ -530,24 +515,20 @@ export default function ReportsPage() {
         </Card>
 
         {/* Average Order Value (AOV) */}
-        <Card className="border-border/80 bg-card/60 shadow-xs">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1.5">
-            <CardTitle className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-              Average Order Value (AOV)
-            </CardTitle>
-            <div className="p-1.5 rounded-lg bg-blue-500/10 text-blue-400">
-              <TrendingUp className="h-4 w-4" />
+        <Card className="border-border/60 py-0 gap-0">
+          <CardContent className="p-5 space-y-3">
+            <div className="flex items-center justify-between text-xs text-muted-foreground">
+              <span>Average order value</span>
+              <TrendingUp className="h-3.5 w-3.5" />
             </div>
-          </CardHeader>
-          <CardContent>
             {loading ? (
-              <Skeleton className="h-8 w-20 my-1" />
+              <Skeleton className="h-8 w-20" />
             ) : (
-              <div className="text-2xl font-bold text-foreground font-mono">
+              <div className="text-2xl font-bold text-foreground font-mono tabular-nums">
                 ₹{summary?.avgOrderValue.toLocaleString("en-IN") || 0}
               </div>
             )}
-            <p className="text-[11px] text-muted-foreground mt-1">
+            <p className="text-[11px] text-muted-foreground">
               {reportMode === "daily"
                 ? "Per completed order on this day"
                 : `Average per order across ${formattedMonthFull}`}
@@ -556,28 +537,26 @@ export default function ReportsPage() {
         </Card>
 
         {/* Cancelled Orders */}
-        <Card className="border-rose-500/20 bg-rose-500/5 shadow-xs">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1.5">
-            <CardTitle className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-              Cancelled Orders
-            </CardTitle>
-            <Badge variant="outline" className="text-[11px] font-bold border-rose-500/30 text-rose-400 bg-rose-500/10 py-0">
-              {summary && summary.totalOrdersCount > 0
-                ? `${Math.round((summary.cancelledOrdersCount / summary.totalOrdersCount) * 100)}%`
-                : "0%"}
-            </Badge>
-          </CardHeader>
-          <CardContent>
+        <Card className="border-rose-500/20 bg-rose-500/5 py-0 gap-0">
+          <CardContent className="p-5 space-y-3">
+            <div className="flex items-center justify-between text-xs text-muted-foreground">
+              <span>Cancelled orders</span>
+              <Badge variant="outline" className="text-[11px] font-mono border-rose-500/30 text-rose-400 bg-rose-500/10 py-0 tabular-nums">
+                {summary && summary.totalOrdersCount > 0
+                  ? `${Math.round((summary.cancelledOrdersCount / summary.totalOrdersCount) * 100)}%`
+                  : "0%"}
+              </Badge>
+            </div>
             {loading ? (
-              <Skeleton className="h-8 w-16 my-1" />
+              <Skeleton className="h-8 w-16" />
             ) : (
-              <div className="text-2xl font-bold text-rose-400 font-mono">
+              <div className="text-2xl font-bold text-rose-400 font-mono tabular-nums">
                 {summary?.cancelledOrdersCount || 0}
               </div>
             )}
-            <p className="text-[11px] text-muted-foreground mt-1">
+            <p className="text-[11px] text-muted-foreground">
               {reportMode === "daily"
-                ? "Customer or kitchen cancellations on this day"
+                ? "Customer or kitchen cancellations"
                 : `Cancellations across ${formattedMonthFull}`}
             </p>
           </CardContent>
@@ -826,23 +805,23 @@ export default function ReportsPage() {
       </Card>
 
       {/* ─── Top Selling Momos & Menu Items ─── */}
-      <Card className="border-border/80 bg-card/80 shadow-md">
-        <CardHeader className="pb-3 border-b border-border/60">
+      <Card className="border-border/60 py-0 gap-0 overflow-hidden">
+        <CardHeader className="p-5 pb-3 border-b border-border/60">
           <div className="flex items-center justify-between">
-            <div className="space-y-0.5">
-              <CardTitle className="text-base font-bold flex items-center gap-2">
+            <div className="space-y-1">
+              <CardTitle className="text-sm font-semibold flex items-center gap-2">
                 <UtensilsCrossed className="h-4 w-4 text-amber-500" />
-                <span>Top Selling Momos &amp; Menu Items</span>
+                <span>Top selling items</span>
               </CardTitle>
               <CardDescription className="text-xs">
                 {reportMode === "daily"
-                  ? `Ranked by volume sold and revenue contribution on ${reportData?.periodLabel || formattedDayFull}.`
-                  : `Ranked by volume sold and revenue contribution across ${formattedMonthFull}.`}
+                  ? `Ranked by volume sold and revenue on ${reportData?.periodLabel || formattedDayFull}`
+                  : `Ranked by volume sold and revenue across ${formattedMonthFull}`}
               </CardDescription>
             </div>
             {topProducts.length > 0 && (
-              <Badge variant="outline" className="font-mono text-xs">
-                {topProducts.length} Items Sold
+              <Badge variant="outline" className="font-mono text-xs tabular-nums">
+                {topProducts.length} items
               </Badge>
             )}
           </div>
