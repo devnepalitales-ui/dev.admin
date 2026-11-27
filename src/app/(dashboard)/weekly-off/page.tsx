@@ -125,17 +125,17 @@ export default function WeeklyOffPage() {
 
   if (loading) {
     return (
-      <div className="space-y-4">
+      <div className="space-y-6 pb-8">
         <Skeleton className="h-10 w-48" />
-        <Skeleton className="h-48 w-full max-w-2xl" />
+        <Skeleton className="h-48 w-full max-w-2xl rounded-xl" />
       </div>
     );
   }
 
   return (
-    <div className="space-y-6 pb-10">
-      <div>
-        <h2 className="text-2xl font-bold tracking-tight">Kitchen &amp; Dispatch Weekly Off</h2>
+    <div className="space-y-6 pb-8">
+      <div className="space-y-1">
+        <h2 className="text-2xl font-bold tracking-tight text-foreground">Kitchen &amp; dispatch weekly off</h2>
         <p className="text-muted-foreground text-sm">
           Nepali Tales operates on a strict <strong>1-day advance pre-order</strong> schedule. Configure both your <strong>order intake closure days</strong> and <strong>kitchen dispatch closure days</strong> below.
         </p>
@@ -174,7 +174,7 @@ export default function WeeklyOffPage() {
       </div>
 
       {/* ── Dual Control Panels ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Panel 1: Kitchen Order Intake Closed */}
         <Card className="border-border/80">
           <CardHeader className="pb-3">
@@ -279,7 +279,7 @@ export default function WeeklyOffPage() {
         </CardHeader>
         <CardContent className="space-y-3">
           <div className="overflow-x-auto pb-2">
-            <div className="grid grid-cols-7 min-w-262.5 gap-3.5 pt-1">
+            <div className="grid grid-cols-7 min-w-262.5 gap-4 pt-1">
               {ALL_DAYS.map((day) => {
                 const isIntakeClosedToday = intakeClosedDays.includes(day);
                 const isDispatchClosedToday = selectedDispatchOffDays.includes(day);
