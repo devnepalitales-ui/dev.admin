@@ -331,11 +331,11 @@ export default function OrderWindowsPage() {
 
   if (loading) {
     return (
-      <div className="space-y-4">
+      <div className="space-y-6 pb-8">
         <Skeleton className="h-10 w-64" />
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {Array.from({ length: 7 }).map((_, i) => (
-            <Skeleton key={i} className="h-40" />
+            <Skeleton key={i} className="h-40 rounded-xl" />
           ))}
         </div>
       </div>
@@ -343,19 +343,19 @@ export default function OrderWindowsPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-8">
       {/* Header with Title and "Set All Days" Action */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-bold tracking-tight">Order Windows</h2>
+        <div className="space-y-1">
+          <h2 className="text-2xl font-bold tracking-tight text-foreground">Order windows</h2>
           <p className="text-sm text-muted-foreground">
-            Configure customer ordering intake hours (when customers can place orders on the app).
+            Configure customer ordering intake hours on the storefront
           </p>
         </div>
 
-        <Button onClick={openBulkDialog} className="self-start sm:self-auto gap-2">
-          <CalendarRange className="h-4 w-4" />
-          Set for All Days
+        <Button size="sm" onClick={openBulkDialog} className="self-start sm:self-auto h-8 text-xs gap-2 cursor-pointer">
+          <CalendarRange className="h-3.5 w-3.5" />
+          Set for all days
         </Button>
       </div>
 
@@ -363,7 +363,7 @@ export default function OrderWindowsPage() {
       <LiveWindowCard onUpdated={fetchData} />
 
       {/* Explanatory callout distinguishing Order Windows from Dispatch Windows */}
-      <div className="flex items-start gap-2.5 p-3 rounded-xl border border-blue-500/20 bg-blue-500/5 text-xs text-muted-foreground">
+      <div className="flex items-start gap-3 p-4 rounded-xl border border-blue-500/20 bg-blue-500/5 text-xs text-muted-foreground">
         <Info className="h-4 w-4 text-blue-400 shrink-0 mt-0.5" />
         <div className="space-y-0.5">
           <span className="font-semibold text-foreground">Order Windows vs. Dispatch Windows:</span>
