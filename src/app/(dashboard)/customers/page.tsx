@@ -707,9 +707,6 @@ export default function CustomersPage() {
                           </div>
                           <div>
                             <div>{c.username || "Customer"}</div>
-                            <div className="text-[10px] font-mono text-muted-foreground truncate max-w-[140px]">
-                              {c.userId}
-                            </div>
                           </div>
                         </div>
                       </TableCell>
