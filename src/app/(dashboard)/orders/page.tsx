@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback, useMemo } from "react";
+import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import {
   getOrders,
   updateOrderStatus,
@@ -59,6 +59,7 @@ import {
   Loader2,
   Package,
   Star,
+  X,
 } from "lucide-react";
 import { toast } from "sonner";
 import Link from "next/link";
@@ -194,8 +195,18 @@ export default function OrdersPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [statusTab, setStatusTab] = useState<string>("all");
   const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
+  const latestRequestIdRef = useRef(0);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search.trim());
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [search]);
 
   // Modals state
   const [billModalOrderId, setBillModalOrderId] = useState<string | null>(null);
@@ -254,14 +265,23 @@ export default function OrdersPage() {
 
   const fetchOrders = useCallback(
     async (quiet = false) => {
+      abortControllerRef.current?.abort();
+      const controller = new AbortController();
+      abortControllerRef.current = controller;
+      const requestId = ++latestRequestIdRef.current;
+
       if (!quiet) setLoading(true);
       try {
-        const res = await getOrders({
-          status: statusTab === "all" ? undefined : statusTab,
-          date: selectedDateKey,
-          search: search.trim() || undefined,
-          limit: 300,
-        });
+        const res = await getOrders(
+          {
+            status: statusTab === "all" ? undefined : statusTab,
+            date: selectedDateKey,
+            search: debouncedSearch || undefined,
+            limit: 300,
+          },
+          { signal: controller.signal },
+        );
+        if (requestId !== latestRequestIdRef.current) return;
         setOrders(res.orders);
         if (res.counts) {
           setCounts({
@@ -274,15 +294,20 @@ export default function OrdersPage() {
             cancelled: res.counts.cancelled || 0,
           });
         }
-      } catch (err: any) {
+      } catch (err: unknown) {
+        if (err instanceof Error && err.name === "AbortError") return;
+        if (requestId !== latestRequestIdRef.current) return;
         if (!quiet) {
-          toast.error("Failed to load orders: " + (err.message || "Unknown error"));
+          const message = err instanceof Error ? err.message : "Unknown error";
+          toast.error("Failed to load orders: " + message);
         }
       } finally {
-        if (!quiet) setLoading(false);
+        if (requestId === latestRequestIdRef.current && !quiet) {
+          setLoading(false);
+        }
       }
     },
-    [statusTab, selectedDateKey, search],
+    [statusTab, selectedDateKey, debouncedSearch],
   );
 
   // Connect Real-Time Server-Sent Events / Live polling stream when on Today!
@@ -865,8 +890,21 @@ export default function OrdersPage() {
             placeholder="Search Order #, customer, phone..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-9 text-xs h-9"
+            className="pl-9 pr-8 text-xs h-9"
           />
+          {search && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearch("");
+                setDebouncedSearch("");
+              }}
+              aria-label="Clear search"
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
         </div>
       </div>
 
