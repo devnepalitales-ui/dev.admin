@@ -58,6 +58,7 @@ import {
   Radio,
   Loader2,
   Package,
+  Star,
 } from "lucide-react";
 import { toast } from "sonner";
 import Link from "next/link";
@@ -968,10 +969,33 @@ export default function OrdersPage() {
 
                         {/* Customer Info */}
                         <TableCell className="align-top pt-3">
-                          <div className="text-xs font-semibold text-foreground">
-                            {order.customer.name}
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="text-xs font-semibold text-foreground">
+                              {order.customer.name}
+                            </span>
+                            {order.customerOrderCount !== undefined && (
+                              order.customerOrderCount >= 5 ? (
+                                <Badge className="bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/20 text-[10px] py-0 px-1.5 gap-1 font-mono tabular-nums">
+                                  <Star className="h-2.5 w-2.5 fill-current text-amber-500" />
+                                  VIP ({order.customerOrderCount}x)
+                                </Badge>
+                              ) : order.customerOrderCount >= 3 ? (
+                                <Badge className="bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/20 text-[10px] py-0 px-1.5 font-mono tabular-nums">
+                                  Regular ({order.customerOrderCount}x)
+                                </Badge>
+                              ) : order.customerOrderCount > 1 ? (
+                                <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/20 text-[10px] py-0 px-1.5 gap-1 font-mono tabular-nums">
+                                  <CheckCircle2 className="h-2.5 w-2.5 text-emerald-500" />
+                                  Repeat ({order.customerOrderCount}x)
+                                </Badge>
+                              ) : (
+                                <Badge variant="outline" className="text-muted-foreground text-[10px] py-0 px-1.5 font-mono tabular-nums">
+                                  1st order
+                                </Badge>
+                              )
+                            )}
                           </div>
-                          <div className="text-[11px] font-mono text-muted-foreground mt-0.5">
+                          <div className="text-[11px] font-mono text-muted-foreground mt-0.5 tabular-nums">
                             {order.customer.phone}
                           </div>
                           <div className="text-[10px] text-muted-foreground mt-1 line-clamp-1 max-w-56" title={order.deliveryAddress?.borzoFormat?.address}>
