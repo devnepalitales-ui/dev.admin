@@ -95,9 +95,9 @@ const frequencyChartConfig = {
 /* ── Period filter options ────────────────────────────────────────── */
 
 const PERIOD_OPTIONS: { value: CustomerPeriod; label: string }[] = [
-  { value: "30d", label: "1 Month (30 Days)" },
-  { value: "quarterly", label: "Quarterly (90 Days)" },
-  { value: "yearly", label: "Yearly (365 Days)" },
+  { value: "30d", label: "1 Month" },
+  { value: "quarterly", label: "Quarterly" },
+  { value: "yearly", label: "Yearly" },
   { value: "all", label: "All Time" },
 ];
 
