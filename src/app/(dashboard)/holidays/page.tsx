@@ -256,45 +256,45 @@ export default function HolidaysPage() {
 
   if (loading) {
     return (
-      <div className="space-y-6">
+      <div className="space-y-6 pb-8">
         <Skeleton className="h-10 w-64" />
-        <Skeleton className="h-44 w-full" />
-        <Skeleton className="h-96 w-full" />
+        <Skeleton className="h-44 w-full rounded-xl" />
+        <Skeleton className="h-96 w-full rounded-xl" />
       </div>
     );
   }
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto pb-10">
+    <div className="space-y-6 pb-8">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h2 className="text-2xl font-bold tracking-tight">Holiday &amp; Festival Calendar</h2>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="space-y-1">
+          <h2 className="text-2xl font-bold tracking-tight text-foreground">Holiday &amp; festival calendar</h2>
           <p className="text-sm text-muted-foreground">
-            Schedule festival holidays (e.g. Dussehra, Diwali, Maintenance) where the kitchen is 100% free.
+            Schedule festival holidays where the kitchen is closed
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 self-start sm:self-auto">
           <Link
             href="/weekly-off"
             className={buttonVariants({ variant: "outline", size: "sm" })}
           >
-            <CalendarOff className="h-4 w-4 mr-1.5 text-muted-foreground" />
-            Manage Weekly Off
+            <CalendarOff className="h-3.5 w-3.5 mr-1.5 text-muted-foreground" />
+            Manage weekly off
           </Link>
-          <Button size="sm" onClick={() => openCreate()}>
-            <Plus className="mr-1.5 h-4 w-4" /> Add Holiday
+          <Button size="sm" onClick={() => openCreate()} className="h-8 text-xs gap-2 cursor-pointer">
+            <Plus className="h-3.5 w-3.5" /> Add holiday
           </Button>
         </div>
       </div>
 
       {/* ── 1-Day Advance Pre-Order Architectural Rule Callout ── */}
-      <Card className="border-amber-500/30 bg-amber-500/5">
-        <CardContent className="p-4 space-y-3">
+      <Card className="border-amber-500/30 bg-amber-500/5 py-0 gap-0">
+        <CardContent className="p-5 space-y-3">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 font-bold text-sm text-foreground">
-              <Sparkles className="h-4 w-4 text-amber-500" />
-              <span>How Festival &amp; Special Holidays Work (1-Day Advance Pre-Order)</span>
+            <div className="flex items-center gap-2 font-semibold text-sm text-foreground">
+              <CalendarDays className="h-4 w-4 text-amber-500" />
+              <span>How festival &amp; special holidays work (1-day advance pre-order)</span>
             </div>
             <Badge variant="outline" className="border-amber-500/40 text-amber-500 bg-amber-500/10 text-xs">
               Automatic Intake Cut-off
