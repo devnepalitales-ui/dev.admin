@@ -652,19 +652,16 @@ export default function OrdersPage() {
   ];
 
   return (
-    <div className="space-y-5 pb-12">
+    <div className="space-y-6 pb-8">
       {/* ─── Header & Top Actions ─────────────────────────────────────── */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h2 className="text-2xl font-bold tracking-tight">Order Management</h2>
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            <h2 className="text-2xl font-bold tracking-tight text-foreground">Order management</h2>
             {isToday ? (
-              <Badge variant="outline" className="border-emerald-500/40 text-emerald-500 text-xs gap-1.5 font-medium">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                </span>
-                Live Sync Active
+              <Badge variant="outline" className="border-emerald-500/30 text-emerald-500 text-xs gap-2 font-medium">
+                <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                Live sync
               </Badge>
             ) : (
               <Badge variant="outline" className="border-border text-muted-foreground text-xs gap-1">
@@ -673,8 +670,8 @@ export default function OrdersPage() {
               </Badge>
             )}
           </div>
-          <p className="text-muted-foreground text-xs sm:text-sm mt-0.5">
-            Monitor incoming customer orders, print thermal receipts, and manage preparation and deliveries day-by-day.
+          <p className="text-muted-foreground text-sm">
+            Monitor incoming customer orders, print receipts, and manage preparation and deliveries
           </p>
         </div>
 
@@ -686,11 +683,11 @@ export default function OrdersPage() {
             variant="outline"
             size="sm"
             onClick={handlePrintAllOrders}
-            className="text-xs gap-1.5 h-8 border-border bg-card hover:bg-muted"
+            className="text-xs gap-2 h-8 border-border bg-card hover:bg-muted cursor-pointer"
             title={`Print A4 summary sheet of all orders for ${formattedDateDisplay}`}
           >
             <Printer className="h-3.5 w-3.5 text-primary" />
-            <span>Print Orders ({orders.length})</span>
+            <span>Print ({orders.length})</span>
           </Button>
 
           {/* Download Excel Sheet (CSV) Button */}
@@ -699,11 +696,11 @@ export default function OrdersPage() {
             variant="outline"
             size="sm"
             onClick={() => exportOrdersToCsv(orders, selectedDateKey)}
-            className="text-xs gap-1.5 h-8 border-border bg-card hover:bg-muted"
+            className="text-xs gap-2 h-8 border-border bg-card hover:bg-muted cursor-pointer"
             title={`Download CSV Excel sheet for ${formattedDateDisplay}`}
           >
             <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-500" />
-            <span>Export Excel</span>
+            <span>Export CSV</span>
           </Button>
 
           {/* Refresh Button */}
@@ -712,7 +709,7 @@ export default function OrdersPage() {
             variant="outline"
             size="sm"
             onClick={() => fetchOrders(false)}
-            className="text-xs gap-1.5 h-8 border-border bg-card hover:bg-muted"
+            className="text-xs gap-2 h-8 border-border bg-card hover:bg-muted cursor-pointer"
             disabled={loading}
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
@@ -722,24 +719,22 @@ export default function OrdersPage() {
       </div>
 
       {/* KPI Stats Cards */}
-      <div className="grid gap-3.5 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-3">
         {summaryCards.map((card) => (
-          <Card key={card.title} className={`border ${card.bg}`}>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-xs font-medium text-muted-foreground">
+          <Card key={card.title} className={`border py-0 gap-0 ${card.bg}`}>
+            <CardContent className="p-5 space-y-2">
+              <div className="text-xs text-muted-foreground">
                 {card.title}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className={`text-2xl font-bold ${card.color}`}>{card.value}</div>
-              <p className="text-[11px] text-muted-foreground mt-0.5">{card.desc}</p>
+              </div>
+              <div className={`text-2xl font-bold font-mono tabular-nums ${card.color}`}>{card.value}</div>
+              <p className="text-[11px] text-muted-foreground">{card.desc}</p>
             </CardContent>
           </Card>
         ))}
       </div>
 
       {/* ─── Day Selector Strip with shadcn Calendar ──────────────────── */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-card/60 p-2.5 rounded-xl border border-border">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-card/60 p-3 rounded-xl border border-border">
         <div className="flex items-center gap-1.5 flex-wrap">
           {/* Day Navigation */}
           <div className="flex items-center gap-1 bg-muted/40 p-1 rounded-xl border border-border">
@@ -875,7 +870,7 @@ export default function OrdersPage() {
       </div>
 
       {/* ─── Orders Table ─────────────────────────────────────────────── */}
-      <Card className="border-border shadow-xs">
+      <Card className="border-border/60 py-0 gap-0 overflow-hidden">
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <Table>
