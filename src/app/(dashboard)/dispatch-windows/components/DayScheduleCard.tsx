@@ -42,7 +42,7 @@ export function DayScheduleCard({
   return (
     <Card
       onClick={onClick}
-      className={`group relative flex flex-col justify-between transition-all duration-200 border cursor-pointer select-none overflow-hidden ${
+      className={`group relative flex flex-col justify-between py-0 gap-0 transition-colors border cursor-pointer select-none overflow-hidden ${
         isWeeklyOff
           ? "border-destructive/30 bg-destructive/5 hover:border-destructive/50 hover:bg-destructive/10"
           : !day.enabled
@@ -50,14 +50,14 @@ export function DayScheduleCard({
           : "border-border/80 bg-card hover:border-primary/50 hover:shadow-lg hover:shadow-primary/5"
       }`}
     >
-      <CardHeader className="p-4 pb-2.5">
+      <CardHeader className="p-4 pb-3">
         <div className="flex items-start justify-between gap-2">
-          <div className="space-y-0.5">
-            <div className="flex items-center gap-1.5">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground px-1.5 py-0.5 rounded bg-muted/60">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-semibold text-muted-foreground px-1.5 py-0.5 rounded bg-muted/60">
                 {dayShort}
               </span>
-              <CardTitle className="text-base font-bold text-foreground">
+              <CardTitle className="text-base font-semibold text-foreground">
                 {dayName}
               </CardTitle>
             </div>
@@ -74,16 +74,16 @@ export function DayScheduleCard({
           {isWeeklyOff ? (
             <Badge
               variant="outline"
-              className="text-[11px] font-semibold border-rose-500/30 text-rose-400 bg-rose-500/10 px-2 py-0.5"
+              className="text-[11px] font-medium border-rose-500/30 text-rose-400 bg-rose-500/10 px-2 py-0.5"
             >
               Weekly Off
             </Badge>
           ) : day.enabled ? (
             <Badge
               variant="outline"
-              className="text-[11px] font-semibold border-emerald-500/30 text-emerald-400 bg-emerald-500/10 px-2 py-0.5 flex items-center gap-1"
+              className="text-[11px] font-medium border-emerald-500/30 text-emerald-400 bg-emerald-500/10 px-2 py-0.5 flex items-center gap-1.5"
             >
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
               Open
             </Badge>
           ) : (

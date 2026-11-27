@@ -236,24 +236,24 @@ export default function DispatchWindowsPage() {
   }
 
   return (
-    <div className="space-y-6 pb-12">
+    <div className="space-y-6 pb-8">
       {/* ─── Page Header ─────────────────────────────────────────── */}
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div>
+        <div className="space-y-1">
           <div className="flex items-center gap-2">
             <h2 className="text-2xl font-bold tracking-tight text-foreground">
-              Dispatch Windows & Slots
+              Dispatch windows &amp; slots
             </h2>
             <Badge variant="outline" className="border-primary/40 text-primary text-xs">
-              Next-Day Delivery
+              Next-day delivery
             </Badge>
           </div>
-          <p className="text-sm text-muted-foreground mt-0.5">
-            Configure delivery time windows, slot intervals, and kitchen fulfillment limits.
+          <p className="text-sm text-muted-foreground">
+            Configure delivery time windows, slot intervals, and kitchen fulfillment limits
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           {/* Main Tab Switch */}
           <div className="flex items-center bg-muted/60 p-1 rounded-xl border border-border">
             <Button
@@ -326,14 +326,14 @@ export default function DispatchWindowsPage() {
         /* ─── WEEKLY SCHEDULE VIEW ──────────────────────────────── */
         <div className="space-y-6">
           {/* Executive KPI Operational Strip */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <div className="p-3.5 rounded-xl border border-border/80 bg-card/60 space-y-1">
-              <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
-                Operating Days
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="p-4 rounded-xl border border-border/60 bg-card space-y-2">
+              <span className="text-xs text-muted-foreground">
+                Operating days
               </span>
               <div className="flex items-baseline gap-2">
-                <span className="text-xl font-bold text-foreground">
-                  {operationalStats.enabledDaysCount} of 7 Days
+                <span className="text-xl font-bold font-mono text-foreground tabular-nums">
+                  {operationalStats.enabledDaysCount} / 7
                 </span>
                 {weeklyOff.length > 0 && (
                   <span className="text-[11px] text-rose-400 font-medium">
@@ -348,46 +348,46 @@ export default function DispatchWindowsPage() {
               </p>
             </div>
 
-            <div className="p-3.5 rounded-xl border border-border/80 bg-card/60 space-y-1">
-              <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
-                Weekly Kitchen Capacity
+            <div className="p-4 rounded-xl border border-border/60 bg-card space-y-2">
+              <span className="text-xs text-muted-foreground">
+                Weekly kitchen capacity
               </span>
               <div className="flex items-baseline gap-2">
-                <span className="text-xl font-bold text-primary">
+                <span className="text-xl font-bold font-mono text-primary tabular-nums">
                   {operationalStats.totalWeeklyCapacity}
                 </span>
-                <span className="text-xs text-muted-foreground font-medium">max orders / wk</span>
+                <span className="text-xs text-muted-foreground">max orders / wk</span>
               </div>
               <p className="text-[11px] text-muted-foreground">
-                Sum of all active daily delivery limits
+                Sum of active daily limits
               </p>
             </div>
 
-            <div className="p-3.5 rounded-xl border border-border/80 bg-card/60 space-y-1">
-              <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
-                Standard Dispatch Window
+            <div className="p-4 rounded-xl border border-border/60 bg-card space-y-2">
+              <span className="text-xs text-muted-foreground">
+                Standard dispatch window
               </span>
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-base font-bold text-foreground font-mono">
+              <div className="flex items-baseline gap-2">
+                <span className="text-base font-bold text-foreground font-mono tabular-nums">
                   {operationalStats.commonSpan}
                 </span>
               </div>
               <p className="text-[11px] text-muted-foreground">
-                Predominant customer delivery window
+                Predominant delivery window
               </p>
             </div>
 
-            <div className="p-3.5 rounded-xl border border-border/80 bg-card/60 space-y-1">
-              <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
-                Average Slot Density
+            <div className="p-4 rounded-xl border border-border/60 bg-card space-y-2">
+              <span className="text-xs text-muted-foreground">
+                Average slot density
               </span>
               <div className="flex items-baseline gap-2">
-                <span className="text-xl font-bold text-foreground">
-                  {operationalStats.avgSlots} Slots / Day
+                <span className="text-xl font-bold font-mono text-foreground tabular-nums">
+                  {operationalStats.avgSlots} slots/day
                 </span>
               </div>
-              <p className="text-[11px] text-muted-foreground">
-                {operationalStats.totalActiveSlots} total active weekly delivery slots
+              <p className="text-[11px] text-muted-foreground tabular-nums">
+                {operationalStats.totalActiveSlots} total active weekly slots
               </p>
             </div>
           </div>

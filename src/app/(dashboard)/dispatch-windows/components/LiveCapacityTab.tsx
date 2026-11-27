@@ -5,7 +5,7 @@ import { type DispatchCapacityResponse } from "@/lib/api";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Truck, RefreshCw, Loader2, Sparkles, CheckCircle2 } from "lucide-react";
+import { Truck, RefreshCw, Loader2 } from "lucide-react";
 import { DAY_LABELS } from "./types";
 
 interface LiveCapacityTabProps {
@@ -53,7 +53,7 @@ export function LiveCapacityTab({ data, loading, onRefresh }: LiveCapacityTabPro
               <p className="font-medium text-xs">No dispatch slots configured or kitchen is closed for this day.</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {data.slots.map((slot) => {
                 const isFull = slot.availableCapacity <= 0;
                 const isFillingFast = slot.percentageBooked >= 70 && !isFull;
