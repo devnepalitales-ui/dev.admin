@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { getCancelledOrders, type Order } from "@/lib/api";
-import { OrderStatusBadge } from "@/components/orders/order-status-badge";
+import { useCallback, useEffect, useState } from "react";
+import { getCancelledOrders, type CustomerPeriod, type Order } from "@/lib/api";
 import { OrderDetailsModal } from "@/components/orders/order-details-modal";
 import { KitchenBillModal } from "@/components/orders/kitchen-bill-modal";
 import { Card, CardContent } from "@/components/ui/card";
@@ -17,34 +16,55 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
-import { RefreshCw, Ban, ArrowLeft, Printer } from "lucide-react";
+import { RefreshCw, Ban, ArrowLeft, Printer, Calendar } from "lucide-react";
 import { toast } from "sonner";
 import Link from "next/link";
+
+const PERIOD_OPTIONS: { value: CustomerPeriod; label: string }[] = [
+  { value: "30d", label: "1 Month (30 Days)" },
+  { value: "quarterly", label: "Quarterly (90 Days)" },
+  { value: "yearly", label: "Yearly (365 Days)" },
+  { value: "all", label: "All Time" },
+];
 
 export default function CancelledOrdersPage() {
   const [cancelledOrders, setCancelledOrders] = useState<Order[]>([]);
   const [totalRefunded, setTotalRefunded] = useState<number>(0);
   const [loading, setLoading] = useState(true);
+  const [period, setPeriod] = useState<CustomerPeriod>("30d");
 
   const [detailsModalOrder, setDetailsModalOrder] = useState<Order | null>(null);
   const [billModalOrderId, setBillModalOrderId] = useState<string | null>(null);
 
-  const fetchCancelledOrders = async () => {
-    setLoading(true);
+  const fetchCancelledOrders = useCallback(async (selectedPeriod: CustomerPeriod) => {
     try {
-      const res = await getCancelledOrders();
+      const res = await getCancelledOrders({ period: selectedPeriod });
       setCancelledOrders(res.cancelledOrders);
       setTotalRefunded(res.totalRefundedAmount);
-    } catch (err: any) {
-      toast.error("Failed to load cancelled orders: " + err.message);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Unknown error";
+      toast.error("Failed to load cancelled orders: " + message);
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    fetchCancelledOrders();
-  }, []);
+    fetchCancelledOrders(period);
+  }, [fetchCancelledOrders, period]);
+
+  const handlePeriodChange = (newPeriod: CustomerPeriod) => {
+    if (newPeriod === period) return;
+    setLoading(true);
+    setPeriod(newPeriod);
+  };
+
+  const handleRefresh = () => {
+    setLoading(true);
+    fetchCancelledOrders(period);
+  };
+
+  const activePeriodLabel = PERIOD_OPTIONS.find((o) => o.value === period)?.label ?? "1 Month (30 Days)";
 
   return (
     <div className="space-y-6 pb-8">
@@ -69,13 +89,30 @@ export default function CancelledOrdersPage() {
         <Button
           variant="outline"
           size="sm"
-          onClick={fetchCancelledOrders}
+          onClick={handleRefresh}
           className="h-8 text-xs gap-2 self-start sm:self-auto cursor-pointer"
           disabled={loading}
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
           Refresh
         </Button>
+      </div>
+
+      {/* Period filter strip */}
+      <div className="flex flex-wrap items-center gap-1 p-1 bg-muted/40 rounded-lg border border-border w-fit">
+        <Calendar className="h-3.5 w-3.5 text-muted-foreground mx-2" />
+        {PERIOD_OPTIONS.map((opt) => (
+          <Button
+            key={opt.value}
+            type="button"
+            variant={period === opt.value ? "secondary" : "ghost"}
+            size="sm"
+            onClick={() => handlePeriodChange(opt.value)}
+            className="h-8 text-xs font-medium cursor-pointer"
+          >
+            {opt.label}
+          </Button>
+        ))}
       </div>
 
       {/* KPI Stats */}
@@ -89,7 +126,7 @@ export default function CancelledOrdersPage() {
               {loading ? <Skeleton className="h-8 w-16" /> : cancelledOrders.length}
             </div>
             <p className="text-[11px] text-muted-foreground">
-              Across all dates
+              {activePeriodLabel}
             </p>
           </CardContent>
         </Card>
@@ -103,7 +140,7 @@ export default function CancelledOrdersPage() {
               {loading ? <Skeleton className="h-8 w-24" /> : `₹${totalRefunded.toLocaleString("en-IN")}`}
             </div>
             <p className="text-[11px] text-muted-foreground">
-              Processed back to customer UPI / bank
+              Processed back to customer UPI / bank ({activePeriodLabel.toLowerCase()})
             </p>
           </CardContent>
         </Card>
@@ -141,7 +178,7 @@ export default function CancelledOrdersPage() {
                 ) : cancelledOrders.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={7} className="h-36 text-center text-muted-foreground text-sm">
-                      No cancelled orders found.
+                      No cancelled orders in {activePeriodLabel.toLowerCase()}.
                     </TableCell>
                   </TableRow>
                 ) : (
