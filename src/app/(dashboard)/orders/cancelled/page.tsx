@@ -5,7 +5,7 @@ import { getCancelledOrders, type Order } from "@/lib/api";
 import { OrderStatusBadge } from "@/components/orders/order-status-badge";
 import { OrderDetailsModal } from "@/components/orders/order-details-modal";
 import { KitchenBillModal } from "@/components/orders/kitchen-bill-modal";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -17,7 +17,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
-import { RefreshCw, Ban, AlertCircle, ArrowLeft, Printer } from "lucide-react";
+import { RefreshCw, Ban, ArrowLeft, Printer } from "lucide-react";
 import { toast } from "sonner";
 import Link from "next/link";
 
@@ -47,22 +47,22 @@ export default function CancelledOrdersPage() {
   }, []);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-8">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
             <Link href="/orders">
-              <Button variant="ghost" size="xs" className="h-7 text-xs gap-1">
-                <ArrowLeft className="h-3.5 w-3.5" /> Back to Orders
+              <Button variant="ghost" size="sm" className="h-8 px-2 text-xs gap-1 -ml-2">
+                <ArrowLeft className="h-3.5 w-3.5" /> Back to orders
               </Button>
             </Link>
           </div>
-          <h2 className="text-2xl font-bold tracking-tight text-rose-500 flex items-center gap-2">
-            <Ban className="h-6 w-6" /> Cancelled Orders & Refund Tracker
+          <h2 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
+            <Ban className="h-5 w-5 text-rose-500" /> Cancelled orders
           </h2>
-          <p className="text-muted-foreground text-sm">
-            Auditing customer cancellations (auto-refunded before 8am) and kitchen-cancelled orders.
+          <p className="text-sm text-muted-foreground">
+            Customer cancellations and kitchen-cancelled orders with refund status
           </p>
         </div>
 
@@ -70,7 +70,7 @@ export default function CancelledOrdersPage() {
           variant="outline"
           size="sm"
           onClick={fetchCancelledOrders}
-          className="text-xs gap-1.5"
+          className="h-8 text-xs gap-2 self-start sm:self-auto cursor-pointer"
           disabled={loading}
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
@@ -80,41 +80,37 @@ export default function CancelledOrdersPage() {
 
       {/* KPI Stats */}
       <div className="grid gap-4 sm:grid-cols-2">
-        <Card className="border-rose-500/20 bg-rose-500/5">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-xs font-medium text-muted-foreground">
-              Total Cancelled Orders
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-rose-400">
+        <Card className="border-rose-500/20 bg-rose-500/5 py-0 gap-0">
+          <CardContent className="p-5 space-y-2">
+            <div className="text-xs text-muted-foreground">
+              Total cancelled orders
+            </div>
+            <div className="text-2xl font-bold font-mono text-rose-400 tabular-nums">
               {loading ? <Skeleton className="h-8 w-16" /> : cancelledOrders.length}
             </div>
-            <p className="text-[11px] text-muted-foreground mt-0.5">
-              Across all dates & sessions
+            <p className="text-[11px] text-muted-foreground">
+              Across all dates
             </p>
           </CardContent>
         </Card>
 
-        <Card className="border-emerald-500/20 bg-emerald-500/5">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-xs font-medium text-muted-foreground">
-              Total Razorpay Refunds Issued
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-emerald-400">
-              {loading ? <Skeleton className="h-8 w-24" /> : `₹${totalRefunded}`}
+        <Card className="border-emerald-500/20 bg-emerald-500/5 py-0 gap-0">
+          <CardContent className="p-5 space-y-2">
+            <div className="text-xs text-muted-foreground">
+              Total Razorpay refunds issued
             </div>
-            <p className="text-[11px] text-muted-foreground mt-0.5">
-              Successfully processed back to customer UPI / Bank
+            <div className="text-2xl font-bold font-mono text-emerald-400 tabular-nums">
+              {loading ? <Skeleton className="h-8 w-24" /> : `₹${totalRefunded.toLocaleString("en-IN")}`}
+            </div>
+            <p className="text-[11px] text-muted-foreground">
+              Processed back to customer UPI / bank
             </p>
           </CardContent>
         </Card>
       </div>
 
       {/* Cancelled Table */}
-      <Card>
+      <Card className="border-border/60 py-0 gap-0 overflow-hidden">
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <Table>
