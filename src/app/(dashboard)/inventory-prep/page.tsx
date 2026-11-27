@@ -33,7 +33,6 @@ import {
   CheckCircle2,
   UtensilsCrossed,
   Layers,
-  Sparkles,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -362,31 +361,27 @@ export default function InventoryPrepPage() {
   }, [data?.dishes, foodFilter, categoryFilter, dishSearch]);
 
   return (
-    <div className="space-y-6 pb-12">
+    <div className="space-y-6 pb-8">
       {/* Top Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
-              <ChefHat className="h-3.5 w-3.5" />
-              Kitchen Production & Inventory
-            </span>
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            <h2 className="text-2xl font-bold tracking-tight text-foreground">
+              Inventory &amp; prep planning
+            </h2>
             {selectedDate === tomorrowStr && (
-              <Badge variant="secondary" className="text-[10px] bg-primary/10 text-primary">
-                Planning for Tomorrow
+              <Badge variant="secondary" className="text-[11px] bg-primary/10 text-primary">
+                Tomorrow
               </Badge>
             )}
             {selectedDate === todayStr && (
-              <Badge variant="outline" className="text-[10px] text-emerald-600 border-emerald-500/30">
-                Today&apos;s Dispatch
+              <Badge variant="outline" className="text-[11px] text-emerald-500 border-emerald-500/30">
+                Today
               </Badge>
             )}
           </div>
-          <h2 className="text-2xl font-bold tracking-tight text-foreground">
-            Inventory & Prep Planning
-          </h2>
           <p className="text-muted-foreground text-sm">
-            Calculate accurate ingredient requirements, dish plates, and batch schedules for upcoming kitchen pre-orders.
+            Ingredient requirements, dish plates, and batch schedules for upcoming pre-orders
           </p>
         </div>
 
@@ -397,7 +392,7 @@ export default function InventoryPrepPage() {
             size="sm"
             onClick={() => fetchPrepPlan(selectedDate)}
             disabled={loading}
-            className="text-xs gap-1.5 h-9"
+            className="text-xs gap-2 h-8 cursor-pointer"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
             Refresh
@@ -406,16 +401,16 @@ export default function InventoryPrepPage() {
       </div>
 
       {/* Date Selector Navigation Bar */}
-      <Card className="border-border/80 shadow-xs">
-        <CardContent className="p-3.5">
+      <Card className="border-border/60 py-0 gap-0">
+        <CardContent className="p-4">
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
             {/* Quick Date Pills */}
-            <div className="flex items-center gap-1.5 flex-wrap">
+            <div className="flex items-center gap-2 flex-wrap">
               <Button
                 variant={selectedDate === todayStr ? "default" : "outline"}
                 size="sm"
                 onClick={() => setSelectedDate(todayStr)}
-                className="h-8 text-xs font-medium"
+                className="h-8 text-xs font-medium cursor-pointer"
               >
                 Today
               </Button>
@@ -424,13 +419,12 @@ export default function InventoryPrepPage() {
                 variant={selectedDate === tomorrowStr ? "default" : "outline"}
                 size="sm"
                 onClick={() => setSelectedDate(tomorrowStr)}
-                className={`h-8 text-xs font-semibold ${
+                className={`h-8 text-xs font-medium cursor-pointer ${
                   selectedDate === tomorrowStr
                     ? "bg-amber-600 hover:bg-amber-700 text-white"
                     : "border-amber-500/30 text-amber-700 dark:text-amber-400"
                 }`}
               >
-                <Sparkles className="h-3 w-3 mr-1" />
                 Tomorrow (Next Day)
               </Button>
 
@@ -484,77 +478,77 @@ export default function InventoryPrepPage() {
       </Card>
 
       {/* KPI Overview Strip */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {/* Total Orders */}
-        <Card className="shadow-xs border-border/80">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between text-muted-foreground text-xs font-medium mb-1">
-              <span>Confirmed Orders</span>
+        <Card className="border-border/60 py-0 gap-0">
+          <CardContent className="p-5 space-y-2">
+            <div className="flex items-center justify-between text-muted-foreground text-xs">
+              <span>Confirmed orders</span>
               <Calendar className="h-3.5 w-3.5 text-primary" />
             </div>
-            <div className="text-2xl font-black text-foreground">
+            <div className="text-2xl font-bold font-mono text-foreground tabular-nums">
               {loading ? <Skeleton className="h-8 w-16" /> : data?.summary.totalOrders ?? 0}
             </div>
-            <div className="text-[11px] text-muted-foreground mt-1 flex items-center gap-1.5">
+            <div className="text-[11px] text-muted-foreground flex items-center gap-2 tabular-nums">
               <span>{data?.summary.deliveryOrders ?? 0} delivery</span>
-              <span>•</span>
+              <span>·</span>
               <span>{data?.summary.pickupOrders ?? 0} pickup</span>
             </div>
           </CardContent>
         </Card>
 
         {/* Total Plates to Cook (Food Dishes Only) */}
-        <Card className="shadow-xs border-amber-500/20 bg-amber-500/5">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between text-muted-foreground text-xs font-medium mb-1">
-              <span>Plates to Cook</span>
+        <Card className="border-amber-500/20 bg-amber-500/5 py-0 gap-0">
+          <CardContent className="p-5 space-y-2">
+            <div className="flex items-center justify-between text-muted-foreground text-xs">
+              <span>Plates to cook</span>
               <ChefHat className="h-3.5 w-3.5 text-amber-500" />
             </div>
-            <div className="text-2xl font-black text-amber-600 dark:text-amber-400">
+            <div className="text-2xl font-bold font-mono text-amber-600 dark:text-amber-400 tabular-nums">
               {loading ? <Skeleton className="h-8 w-16" /> : productionMetrics.totalPlates}
             </div>
-            <div className="text-[11px] text-muted-foreground mt-1 flex items-center gap-1.5 font-medium">
+            <div className="text-[11px] text-muted-foreground flex items-center gap-2 font-medium tabular-nums">
               <span className="text-emerald-600 flex items-center gap-1">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 inline-block" />
-                {productionMetrics.vegPlates} Veg
+                {productionMetrics.vegPlates} veg
               </span>
-              <span>•</span>
+              <span>·</span>
               <span className="text-rose-600 flex items-center gap-1">
                 <span className="h-1.5 w-1.5 rounded-full bg-rose-500 inline-block" />
-                {productionMetrics.chickenPlates} Non-Veg
+                {productionMetrics.chickenPlates} non-veg
               </span>
             </div>
           </CardContent>
         </Card>
 
         {/* Add-ons & Sides to Prep */}
-        <Card className="shadow-xs border-cyan-500/20 bg-cyan-500/5">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between text-muted-foreground text-xs font-medium mb-1">
-              <span>Add-ons & Dips</span>
+        <Card className="border-cyan-500/20 bg-cyan-500/5 py-0 gap-0">
+          <CardContent className="p-5 space-y-2">
+            <div className="flex items-center justify-between text-muted-foreground text-xs">
+              <span>Add-ons &amp; dips</span>
               <Layers className="h-3.5 w-3.5 text-cyan-500" />
             </div>
-            <div className="text-2xl font-black text-cyan-600 dark:text-cyan-400">
+            <div className="text-2xl font-bold font-mono text-cyan-600 dark:text-cyan-400 tabular-nums">
               {loading ? <Skeleton className="h-8 w-16" /> : productionMetrics.categories.addons.total}
             </div>
-            <div className="text-[11px] text-muted-foreground mt-1 truncate" title={productionMetrics.categories.addons.summaryLabel}>
-              <span>{productionMetrics.categories.addons.summaryLabel || "Chutneys, extra dips & beverages"}</span>
+            <div className="text-[11px] text-muted-foreground truncate" title={productionMetrics.categories.addons.summaryLabel}>
+              <span>{productionMetrics.categories.addons.summaryLabel || "Chutneys, dips & beverages"}</span>
             </div>
           </CardContent>
         </Card>
 
         {/* Batch Timing / Value */}
-        <Card className="shadow-xs border-border/80">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between text-muted-foreground text-xs font-medium mb-1">
-              <span>Batch Slots & Value</span>
+        <Card className="border-border/60 py-0 gap-0">
+          <CardContent className="p-5 space-y-2">
+            <div className="flex items-center justify-between text-muted-foreground text-xs">
+              <span>Batch slots &amp; value</span>
               <Clock className="h-3.5 w-3.5 text-emerald-500" />
             </div>
-            <div className="text-2xl font-black text-emerald-600 dark:text-emerald-400">
+            <div className="text-2xl font-bold font-mono text-emerald-600 dark:text-emerald-400 tabular-nums">
               {loading ? <Skeleton className="h-8 w-20" /> : formatCurrency(data?.summary.totalRevenue ?? 0)}
             </div>
-            <div className="text-[11px] text-muted-foreground mt-1">
-              <span>{data?.slots.length ?? 0} kitchen dispatch slots</span>
+            <div className="text-[11px] text-muted-foreground tabular-nums">
+              <span>{data?.slots.length ?? 0} dispatch slots</span>
             </div>
           </CardContent>
         </Card>
@@ -562,8 +556,8 @@ export default function InventoryPrepPage() {
 
       {/* ─── Kitchen Production Dashboard (Category × Type Matrix) ─── */}
       {!loading && data && data.summary.totalOrders > 0 && (
-        <Card className="border-border/80 shadow-xs overflow-hidden">
-          <CardHeader className="p-4 pb-3 border-b border-border/60 bg-muted/20">
+        <Card className="border-border/60 py-0 gap-0 overflow-hidden">
+          <CardHeader className="p-5 pb-3 border-b border-border/60 bg-muted/20">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <CardTitle className="text-base font-bold flex items-center gap-2">
