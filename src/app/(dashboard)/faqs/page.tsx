@@ -213,29 +213,27 @@ export default function FaqsPage() {
 
   if (loading) {
     return (
-      <div className="space-y-4">
+      <div className="space-y-6 pb-8">
         <Skeleton className="h-10 w-48" />
-        <Skeleton className="h-48 w-full" />
+        <Skeleton className="h-48 w-full rounded-xl" />
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-8">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
-            <HelpCircle className="h-6 w-6 text-primary" />
-            Frequently Asked Questions
-          </h1>
+        <div className="space-y-1">
+          <h2 className="text-2xl font-bold tracking-tight text-foreground">
+            Frequently asked questions
+          </h2>
           <p className="text-sm text-muted-foreground">
-            Manage FAQs displayed on the customer website. Changes reflect
-            immediately on the live site.
+            Manage FAQs displayed on the customer website
           </p>
         </div>
-        <Button onClick={openCreate} className="gap-2">
-          <Plus className="h-4 w-4" />
+        <Button size="sm" onClick={openCreate} className="h-8 text-xs gap-2 self-start sm:self-auto cursor-pointer">
+          <Plus className="h-3.5 w-3.5" />
           Add FAQ
         </Button>
       </div>
@@ -243,12 +241,12 @@ export default function FaqsPage() {
       {/* Filter and Search Bar */}
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
           <Input
-            placeholder="Search questions, answers, categories..."
+            placeholder="Search questions, answers, categories"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-9"
+            className="pl-9 h-8 text-xs"
           />
         </div>
         <div className="flex flex-wrap gap-2 items-center">
@@ -256,6 +254,7 @@ export default function FaqsPage() {
             variant={selectedCategory === "ALL" ? "default" : "outline"}
             size="sm"
             onClick={() => setSelectedCategory("ALL")}
+            className="h-8 text-xs cursor-pointer"
           >
             All ({faqs.length})
           </Button>
@@ -265,16 +264,16 @@ export default function FaqsPage() {
               variant={selectedCategory === cat ? "default" : "outline"}
               size="sm"
               onClick={() => setSelectedCategory(cat)}
+              className="h-8 text-xs cursor-pointer"
             >
-              {cat} (
-              {faqs.filter((f) => f.category === cat).length})
+              {cat} ({faqs.filter((f) => f.category === cat).length})
             </Button>
           ))}
         </div>
       </div>
 
       {/* Table / List */}
-      <Card>
+      <Card className="border-border/60 py-0 gap-0 overflow-hidden">
         <CardContent className="p-0">
           {filteredFaqs.length === 0 ? (
             <div className="py-12 text-center text-muted-foreground">
