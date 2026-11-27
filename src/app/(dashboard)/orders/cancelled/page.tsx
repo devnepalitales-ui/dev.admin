@@ -21,10 +21,9 @@ import { toast } from "sonner";
 import Link from "next/link";
 
 const PERIOD_OPTIONS: { value: CustomerPeriod; label: string }[] = [
-  { value: "30d", label: "1 Month" },
+  { value: "30d", label: "Monthly" },
   { value: "quarterly", label: "Quarterly" },
   { value: "yearly", label: "Yearly" },
-  { value: "all", label: "All Time" },
 ];
 
 export default function CancelledOrdersPage() {
@@ -64,7 +63,7 @@ export default function CancelledOrdersPage() {
     fetchCancelledOrders(period);
   };
 
-  const activePeriodLabel = PERIOD_OPTIONS.find((o) => o.value === period)?.label ?? "1 Month";
+  const activePeriodLabel = PERIOD_OPTIONS.find((o) => o.value === period)?.label ?? "Monthly";
 
   return (
     <div className="space-y-6 pb-8">
