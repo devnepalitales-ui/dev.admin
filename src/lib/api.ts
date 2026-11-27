@@ -953,8 +953,12 @@ export async function getOrder(orderId: string, options?: RequestOptions) {
   });
 }
 
-export async function getCancelledOrders(options?: RequestOptions) {
-  return request<CancelledOrdersResponse>("/orders/cancelled", {
+export async function getCancelledOrders(
+  params?: { period?: CustomerPeriod },
+  options?: RequestOptions,
+) {
+  const qs = params?.period ? `?period=${encodeURIComponent(params.period)}` : "";
+  return request<CancelledOrdersResponse>(`/orders/cancelled${qs}`, {
     forceRefresh: true,
     ...options,
   });
