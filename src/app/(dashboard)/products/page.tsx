@@ -270,30 +270,30 @@ export default function ProductsPage() {
 
   if (loading) {
     return (
-      <div className="space-y-4">
+      <div className="space-y-6 pb-8">
         <Skeleton className="h-10 w-48" />
-        <Skeleton className="h-64 w-full" />
+        <Skeleton className="h-64 w-full rounded-xl" />
       </div>
     );
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6 pb-8">
       {/* Top Header with View Switcher */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-bold tracking-tight">Products</h2>
-          <p className="text-sm text-muted-foreground">{products.length} items on the menu</p>
+        <div className="space-y-1">
+          <h2 className="text-2xl font-bold tracking-tight text-foreground">Products</h2>
+          <p className="text-sm text-muted-foreground tabular-nums">{products.length} items on the menu</p>
         </div>
 
-        <div className="flex items-center gap-2.5 self-start sm:self-auto">
+        <div className="flex items-center gap-2 self-start sm:self-auto">
           {/* View Mode Toggle */}
-          <div className="flex items-center rounded-lg border bg-muted/40 p-0.5">
+          <div className="flex items-center rounded-lg border border-border bg-muted/40 p-1 gap-1">
             <Button
               type="button"
               variant={viewMode === "table" ? "secondary" : "ghost"}
               size="sm"
-              className="h-8 px-2.5 gap-1.5 text-xs font-medium"
+              className="h-8 px-3 gap-2 text-xs font-medium cursor-pointer"
               onClick={() => handleViewModeChange("table")}
               title="List view"
             >
@@ -304,7 +304,7 @@ export default function ProductsPage() {
               type="button"
               variant={viewMode === "grid" ? "secondary" : "ghost"}
               size="sm"
-              className="h-8 px-2.5 gap-1.5 text-xs font-medium"
+              className="h-8 px-3 gap-2 text-xs font-medium cursor-pointer"
               onClick={() => handleViewModeChange("grid")}
               title="Cards view"
             >
@@ -313,8 +313,8 @@ export default function ProductsPage() {
             </Button>
           </div>
 
-          <Button onClick={openCreate} className="gap-2">
-            <Plus className="h-4 w-4" /> Add Product
+          <Button size="sm" onClick={openCreate} className="h-8 text-xs gap-2 cursor-pointer">
+            <Plus className="h-3.5 w-3.5" /> Add product
           </Button>
         </div>
       </div>
@@ -336,7 +336,7 @@ export default function ProductsPage() {
             {products.map((product) => (
               <Card
                 key={product.id}
-                className="p-0 gap-0 overflow-hidden group hover:border-primary/50 hover:shadow-md transition-all flex flex-col justify-between"
+                className="p-0 gap-0 overflow-hidden group hover:border-primary/40 transition-colors flex flex-col justify-between"
               >
                 {/* Product Photo & Badges */}
                 <div className="relative h-44 w-full bg-muted/30 overflow-hidden rounded-t-xl border-b flex items-center justify-center">
@@ -345,7 +345,7 @@ export default function ProductsPage() {
                     <img
                       src={getOptimizedImageUrl(product.image, 400)}
                       alt={product.name}
-                      className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      className="h-full w-full object-cover"
                     />
                   ) : (
                     <div className="flex flex-col items-center gap-1.5 text-muted-foreground/30">
@@ -443,7 +443,7 @@ export default function ProductsPage() {
         )
       ) : (
         /* ── List / Table View ──────────────────────────────── */
-        <Card>
+        <Card className="border-border/60 py-0 gap-0 overflow-hidden">
           <CardContent className="p-0">
             <Table>
               <TableHeader>
