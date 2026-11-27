@@ -168,7 +168,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </Sidebar>
 
         <SidebarInset>
-          <header className="flex h-14 shrink-0 items-center justify-between border-b px-4">
+          <header className="flex h-14 shrink-0 items-center justify-between border-b px-4 md:px-6">
             <div className="flex items-center gap-2">
               <SidebarTrigger className="-ml-1" />
               <Separator orientation="vertical" className="mr-2 h-4" />
@@ -180,7 +180,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               <OrderAudioControl />
             </div>
           </header>
-          <main className="flex-1 p-4 md:p-6">{children}</main>
+          <main className="flex-1 p-4 md:p-6">
+            <div className="mx-auto w-full max-w-[1440px]">{children}</div>
+          </main>
         </SidebarInset>
       </SidebarProvider>
     </OrderEventsProvider>
