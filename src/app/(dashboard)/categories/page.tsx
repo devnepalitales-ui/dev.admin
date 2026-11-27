@@ -95,26 +95,26 @@ export default function CategoriesPage() {
 
   if (loading) {
     return (
-      <div className="space-y-4">
+      <div className="space-y-6 pb-8">
         <Skeleton className="h-10 w-48" />
-        <Skeleton className="h-48 w-full" />
+        <Skeleton className="h-48 w-full rounded-xl" />
       </div>
     );
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-2xl font-bold tracking-tight">Categories</h2>
-          <p className="text-muted-foreground">{categories.length} categories</p>
+    <div className="space-y-6 pb-8">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <h2 className="text-2xl font-bold tracking-tight text-foreground">Categories</h2>
+          <p className="text-sm text-muted-foreground tabular-nums">{categories.length} categories</p>
         </div>
-        <Button onClick={openCreate}>
-          <Plus className="mr-2 h-4 w-4" /> Add Category
+        <Button size="sm" onClick={openCreate} className="h-8 text-xs gap-2 self-start sm:self-auto cursor-pointer">
+          <Plus className="h-3.5 w-3.5" /> Add category
         </Button>
       </div>
 
-      <Card>
+      <Card className="border-border/60 py-0 gap-0 overflow-hidden">
         <CardContent className="p-0">
           <Table>
             <TableHeader>
