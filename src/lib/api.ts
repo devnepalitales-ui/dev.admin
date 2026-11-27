@@ -808,6 +808,7 @@ export interface Order {
   refund?: OrderRefund;
   borzo?: OrderBorzo;
   timeline: OrderTimeline[];
+  customerOrderCount?: number;
   createdAt: string;
   updatedAt: string;
 }
