@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useCallback, useMemo } from "react";
+import React, { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import {
   getCustomers,
   type CustomerOrderSummary,
@@ -117,11 +117,29 @@ export default function CustomersPage() {
 
   const [segmentFilter, setSegmentFilter] = useState<"all" | "returning" | "first_time">("all");
   const [period, setPeriod] = useState<CustomerPeriod>("all");
+  const abortControllerRef = useRef<AbortController | null>(null);
+  const latestRequestIdRef = useRef(0);
+
+  useEffect(() => {
+    const trimmed = search.trim();
+    if (trimmed === submittedSearch) return;
+    const timer = setTimeout(() => {
+      setLoading(true);
+      setPage(1);
+      setSubmittedSearch(trimmed);
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [search, submittedSearch]);
 
   /* ── Data fetch ──────────────────────────────────────────────── */
 
   const fetchCustomerData = useCallback(
     async (searchQuery?: string, pageNumber: number = 1, forceRefresh = false) => {
+      abortControllerRef.current?.abort();
+      const controller = new AbortController();
+      abortControllerRef.current = controller;
+      const requestId = ++latestRequestIdRef.current;
+
       try {
         const res = await getCustomers(
           {
@@ -130,8 +148,12 @@ export default function CustomersPage() {
             search: searchQuery?.trim() || undefined,
             period,
           },
-          forceRefresh ? { forceRefresh: true } : undefined,
+          forceRefresh
+            ? { forceRefresh: true, signal: controller.signal }
+            : { signal: controller.signal },
         );
+
+        if (requestId !== latestRequestIdRef.current) return;
 
         if (res.success) {
           setCustomers(res.customers || []);
@@ -207,10 +229,14 @@ export default function CustomersPage() {
           }
         }
       } catch (err: unknown) {
+        if (err instanceof Error && err.name === "AbortError") return;
+        if (requestId !== latestRequestIdRef.current) return;
         const message = err instanceof Error ? err.message : "Unknown error";
         toast.error("Failed to load customers: " + message);
       } finally {
-        setLoading(false);
+        if (requestId === latestRequestIdRef.current) {
+          setLoading(false);
+        }
       }
     },
     [limit, period],
@@ -222,9 +248,15 @@ export default function CustomersPage() {
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    const trimmed = search.trim();
+    if (trimmed === submittedSearch) {
+      setLoading(true);
+      fetchCustomerData(trimmed, 1, true);
+      return;
+    }
     setLoading(true);
     setPage(1);
-    setSubmittedSearch(search);
+    setSubmittedSearch(trimmed);
   };
 
   const handleClearSearch = () => {
