@@ -47,6 +47,9 @@ import {
   Flame,
   ChefHat,
   Compass,
+  Users,
+  PlusCircle,
+  Store,
 } from "lucide-react";
 
 interface DashboardData {
@@ -257,7 +260,25 @@ export default function DashboardPage() {
           href: "/reports",
           icon: BarChart3,
           color: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
-          statBadge: "Weekly & Yearly",
+          statBadge: "Daily & Monthly",
+          badgeVariant: "outline" as const,
+        },
+        {
+          title: "Customers",
+          description: "Retention analytics, repeat purchase trends, loyalty tiers, and order history.",
+          href: "/customers",
+          icon: Users,
+          color: "text-teal-400 bg-teal-500/10 border-teal-500/20",
+          statBadge: "Retention",
+          badgeVariant: "outline" as const,
+        },
+        {
+          title: "Kitchen Prep",
+          description: "Calculate plate counts, veg vs non-veg breakdown, and batch prep schedules.",
+          href: "/inventory-prep",
+          icon: ChefHat,
+          color: "text-orange-400 bg-orange-500/10 border-orange-500/20",
+          statBadge: "Prep Sheet",
           badgeVariant: "outline" as const,
         },
       ],
@@ -273,6 +294,15 @@ export default function DashboardPage() {
           icon: UtensilsCrossed,
           color: "text-amber-400 bg-amber-500/10 border-amber-500/20",
           statBadge: data ? `${data.productsCount} active items` : undefined,
+          badgeVariant: "outline" as const,
+        },
+        {
+          title: "Add-ons",
+          description: "Manage extra chutneys, dips, and beverages available alongside menu items.",
+          href: "/addons",
+          icon: PlusCircle,
+          color: "text-lime-400 bg-lime-500/10 border-lime-500/20",
+          statBadge: "Extras & Dips",
           badgeVariant: "outline" as const,
         },
         {
@@ -315,6 +345,15 @@ export default function DashboardPage() {
           icon: Truck,
           color: "text-indigo-400 bg-indigo-500/10 border-indigo-500/20",
           statBadge: data ? `${data.todayDispatchSlotCount} slots today` : undefined,
+          badgeVariant: "outline" as const,
+        },
+        {
+          title: "Order Types",
+          description: "Configure store pickup vs doorstep delivery availability and pickup instructions.",
+          href: "/order-settings",
+          icon: Store,
+          color: "text-violet-400 bg-violet-500/10 border-violet-500/20",
+          statBadge: "Fulfillment",
           badgeVariant: "outline" as const,
         },
         {
