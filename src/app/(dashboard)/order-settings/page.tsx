@@ -66,34 +66,34 @@ export default function OrderSettingsPage() {
 
   if (loading) {
     return (
-      <div className="flex flex-col gap-4">
+      <div className="space-y-6 pb-8">
         <Skeleton className="h-10 w-48" />
-        <Skeleton className="h-64 w-full max-w-lg" />
+        <Skeleton className="h-64 w-full max-w-lg rounded-xl" />
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <div>
-        <h2 className="text-2xl font-bold tracking-tight">Order types & Fulfillment</h2>
-        <p className="text-muted-foreground">
-          Control pickup vs delivery options for your customers.
+    <div className="space-y-6 pb-8">
+      <div className="space-y-1">
+        <h2 className="text-2xl font-bold tracking-tight text-foreground">Order types &amp; fulfillment</h2>
+        <p className="text-sm text-muted-foreground">
+          Control pickup vs delivery options for your customers
         </p>
       </div>
 
-      <Card className="max-w-lg">
-        <CardHeader>
-          <CardTitle className="text-base">Fulfillment</CardTitle>
-          <CardDescription>
-            Pickup is collected from Metropolis Rivera, Kasarvadavali. Delivery covers Mumbai & Thane.
+      <Card className="max-w-lg border-border/60 py-0 gap-0">
+        <CardHeader className="p-5 pb-3 border-b border-border/60">
+          <CardTitle className="text-base font-semibold">Fulfillment</CardTitle>
+          <CardDescription className="text-xs">
+            Pickup is collected from Metropolis Rivera, Kasarvadavali. Delivery covers Mumbai &amp; Thane.
           </CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-col gap-5">
-          <div className="flex items-center justify-between rounded-lg border p-3">
+        <CardContent className="p-5 flex flex-col gap-4">
+          <div className="flex items-center justify-between rounded-lg border border-border/60 p-4">
             <div className="flex items-center gap-3">
-              <Store className="text-muted-foreground" />
-              <div>
+              <Store className="h-4 w-4 text-muted-foreground shrink-0" />
+              <div className="space-y-0.5">
                 <Label htmlFor="pickup-enabled">Pickup</Label>
                 <p className="text-xs text-muted-foreground">Customer collects from Metropolis Rivera, Kasarvadavali kitchen</p>
               </div>
@@ -101,13 +101,13 @@ export default function OrderSettingsPage() {
             <Switch id="pickup-enabled" checked={pickupEnabled} onCheckedChange={setPickupEnabled} />
           </div>
 
-          <div className="flex items-center justify-between rounded-lg border p-3">
+          <div className="flex items-center justify-between rounded-lg border border-border/60 p-4">
             <div className="flex items-center gap-3">
-              <Bike className="text-muted-foreground" />
-              <div>
-                <Label htmlFor="delivery-enabled">Doorstep Delivery</Label>
+              <Bike className="h-4 w-4 text-muted-foreground shrink-0" />
+              <div className="space-y-0.5">
+                <Label htmlFor="delivery-enabled">Doorstep delivery</Label>
                 <p className="text-xs text-muted-foreground">
-                  Dispatched to customer address across Mumbai & Thane
+                  Dispatched to customer address across Mumbai &amp; Thane
                 </p>
               </div>
             </div>
@@ -126,8 +126,8 @@ export default function OrderSettingsPage() {
             />
           </div>
 
-          <Button onClick={handleSave} disabled={saving} className="self-start">
-            {saving && <Loader2 data-icon="inline-start" className="animate-spin" />}
+          <Button size="sm" onClick={handleSave} disabled={saving} className="self-start h-8 text-xs gap-2 cursor-pointer">
+            {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
             Save settings
           </Button>
         </CardContent>
