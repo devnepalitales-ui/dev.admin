@@ -1166,11 +1166,14 @@ export interface CustomersListResponse {
   stats?: CustomerRetentionStats;
 }
 
+export type CustomerPeriod = "30d" | "quarterly" | "yearly" | "all";
+
 export async function getCustomers(
   params?: {
     page?: number;
     limit?: number;
     search?: string;
+    period?: CustomerPeriod;
   },
   options?: RequestOptions,
 ) {
@@ -1178,6 +1181,7 @@ export async function getCustomers(
   if (params?.page) query.set("page", String(params.page));
   if (params?.limit) query.set("limit", String(params.limit));
   if (params?.search) query.set("search", params.search);
+  if (params?.period) query.set("period", params.period);
 
   const qs = query.toString();
   return request<CustomersListResponse>(`/customers${qs ? `?${qs}` : ""}`, {
