@@ -167,7 +167,7 @@ export default function WeeklyOffPage() {
               <span>2. Dispatch Closed (Kitchen &amp; Delivery)</span>
             </div>
             <p className="text-muted-foreground text-[11px] leading-relaxed">
-              On <strong>Monday</strong>, no deliveries happen. However, <strong>ordering is OPEN on Monday</strong> (2 PM – 4 PM) for <strong>Tuesday</strong> dispatches!
+              On <strong>Monday</strong>, no deliveries happen. However, <strong>ordering is OPEN on Monday</strong> (2 PM – 7 PM) for <strong>Tuesday</strong> dispatches!
             </p>
           </div>
         </div>
@@ -316,7 +316,7 @@ export default function WeeklyOffPage() {
                         ) : (
                           <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-500">
                             <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
-                            <span>OPEN (2–4 PM)</span>
+                            <span>OPEN (2–7 PM)</span>
                           </div>
                         )}
                       </div>

@@ -368,7 +368,7 @@ export default function OrderWindowsPage() {
         <div className="space-y-0.5">
           <span className="font-semibold text-foreground">Order Windows vs. Dispatch Windows:</span>
           <p className="text-[11px] leading-relaxed">
-            <strong>Order Windows</strong> control <strong>WHEN customers can place orders</strong> on the website (e.g. today between 2:00 PM – 4:00 PM) and the maximum session intake cap before ordering closes.
+            <strong>Order Windows</strong> control <strong>WHEN customers can place orders</strong> on the website (e.g. today between 2:00 PM – 7:00 PM) and the maximum session intake cap before ordering closes.
             To manage customer <strong>delivery time slots</strong> (e.g. tomorrow 2:00 PM – 9:00 PM, 30 orders/slot), use the{" "}
             <Link href="/dispatch-windows" className="text-primary font-semibold hover:underline">
               Dispatch Windows
