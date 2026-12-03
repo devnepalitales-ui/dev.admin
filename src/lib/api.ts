@@ -833,8 +833,12 @@ export interface OrdersListResponse {
   };
 }
 
+export type CancelledOrdersPeriod = "monthly" | "30d" | "quarterly" | "yearly" | "all";
+
 export interface CancelledOrdersResponse {
   success: true;
+  period?: CancelledOrdersPeriod;
+  periodLabel?: string;
   cancelledOrders: Order[];
   count: number;
   totalRefundedAmount: number;
@@ -955,7 +959,7 @@ export async function getOrder(orderId: string, options?: RequestOptions) {
 }
 
 export async function getCancelledOrders(
-  params?: { period?: CustomerPeriod },
+  params?: { period?: CancelledOrdersPeriod },
   options?: RequestOptions,
 ) {
   const qs = params?.period ? `?period=${encodeURIComponent(params.period)}` : "";

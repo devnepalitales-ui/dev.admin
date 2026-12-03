@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { getCancelledOrders, type CustomerPeriod, type Order } from "@/lib/api";
+import { getCancelledOrders, type CancelledOrdersPeriod, type Order } from "@/lib/api";
 import { OrderDetailsModal } from "@/components/orders/order-details-modal";
 import { KitchenBillModal } from "@/components/orders/kitchen-bill-modal";
 import { Card, CardContent } from "@/components/ui/card";
@@ -20,26 +20,30 @@ import { RefreshCw, Ban, ArrowLeft, Printer, Calendar } from "lucide-react";
 import { toast } from "sonner";
 import Link from "next/link";
 
-const PERIOD_OPTIONS: { value: CustomerPeriod; label: string }[] = [
-  { value: "30d", label: "Monthly" },
+const PERIOD_OPTIONS: { value: CancelledOrdersPeriod; label: string }[] = [
+  { value: "monthly", label: "Monthly" },
   { value: "quarterly", label: "Quarterly" },
   { value: "yearly", label: "Yearly" },
 ];
 
 export default function CancelledOrdersPage() {
   const [cancelledOrders, setCancelledOrders] = useState<Order[]>([]);
+  const [totalCount, setTotalCount] = useState<number>(0);
   const [totalRefunded, setTotalRefunded] = useState<number>(0);
+  const [periodLabel, setPeriodLabel] = useState<string>("");
   const [loading, setLoading] = useState(true);
-  const [period, setPeriod] = useState<CustomerPeriod>("30d");
+  const [period, setPeriod] = useState<CancelledOrdersPeriod>("monthly");
 
   const [detailsModalOrder, setDetailsModalOrder] = useState<Order | null>(null);
   const [billModalOrderId, setBillModalOrderId] = useState<string | null>(null);
 
-  const fetchCancelledOrders = useCallback(async (selectedPeriod: CustomerPeriod) => {
+  const fetchCancelledOrders = useCallback(async (selectedPeriod: CancelledOrdersPeriod) => {
     try {
       const res = await getCancelledOrders({ period: selectedPeriod });
       setCancelledOrders(res.cancelledOrders);
+      setTotalCount(res.count ?? res.cancelledOrders.length);
       setTotalRefunded(res.totalRefundedAmount);
+      setPeriodLabel(res.periodLabel || "");
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : "Unknown error";
       toast.error("Failed to load cancelled orders: " + message);
@@ -52,7 +56,7 @@ export default function CancelledOrdersPage() {
     fetchCancelledOrders(period);
   }, [fetchCancelledOrders, period]);
 
-  const handlePeriodChange = (newPeriod: CustomerPeriod) => {
+  const handlePeriodChange = (newPeriod: CancelledOrdersPeriod) => {
     if (newPeriod === period) return;
     setLoading(true);
     setPeriod(newPeriod);
@@ -122,10 +126,10 @@ export default function CancelledOrdersPage() {
               Total cancelled orders
             </div>
             <div className="text-2xl font-bold font-mono text-rose-400 tabular-nums">
-              {loading ? <Skeleton className="h-8 w-16" /> : cancelledOrders.length}
+              {loading ? <Skeleton className="h-8 w-16" /> : totalCount}
             </div>
             <p className="text-[11px] text-muted-foreground">
-              {activePeriodLabel}
+              {periodLabel ? `${activePeriodLabel} (${periodLabel})` : activePeriodLabel}
             </p>
           </CardContent>
         </Card>
@@ -139,7 +143,7 @@ export default function CancelledOrdersPage() {
               {loading ? <Skeleton className="h-8 w-24" /> : `₹${totalRefunded.toLocaleString("en-IN")}`}
             </div>
             <p className="text-[11px] text-muted-foreground">
-              Processed back to customer UPI / bank ({activePeriodLabel.toLowerCase()})
+              Processed back to customer UPI / bank ({periodLabel || activePeriodLabel.toLowerCase()})
             </p>
           </CardContent>
         </Card>
