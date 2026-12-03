@@ -838,6 +838,7 @@ export type CancelledOrdersPeriod = "monthly" | "30d" | "quarterly" | "yearly" |
 export interface CancelledOrdersResponse {
   success: true;
   period?: CancelledOrdersPeriod;
+  month?: string;
   periodLabel?: string;
   cancelledOrders: Order[];
   count: number;
@@ -959,11 +960,14 @@ export async function getOrder(orderId: string, options?: RequestOptions) {
 }
 
 export async function getCancelledOrders(
-  params?: { period?: CancelledOrdersPeriod },
+  params?: { period?: CancelledOrdersPeriod; month?: string },
   options?: RequestOptions,
 ) {
-  const qs = params?.period ? `?period=${encodeURIComponent(params.period)}` : "";
-  return request<CancelledOrdersResponse>(`/orders/cancelled${qs}`, {
+  const query = new URLSearchParams();
+  if (params?.period) query.set("period", params.period);
+  if (params?.month) query.set("month", params.month);
+  const qs = query.toString();
+  return request<CancelledOrdersResponse>(`/orders/cancelled${qs ? `?${qs}` : ""}`, {
     forceRefresh: true,
     ...options,
   });

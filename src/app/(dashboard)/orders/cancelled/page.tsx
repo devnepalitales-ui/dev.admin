@@ -7,6 +7,7 @@ import { KitchenBillModal } from "@/components/orders/kitchen-bill-modal";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
   Table,
   TableBody,
@@ -16,9 +17,33 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
-import { RefreshCw, Ban, ArrowLeft, Printer, Calendar } from "lucide-react";
+import {
+  RefreshCw,
+  Ban,
+  ArrowLeft,
+  Printer,
+  Calendar,
+  ChevronLeft,
+  ChevronRight,
+  Check,
+} from "lucide-react";
 import { toast } from "sonner";
 import Link from "next/link";
+
+const SHORT_MONTHS = [
+  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+];
+
+function formatMonthKey(year: number, monthIndex0: number): string {
+  return `${year}-${String(monthIndex0 + 1).padStart(2, "0")}`;
+}
+
+function formatShortMonthYear(monthKey: string): string {
+  const year = parseInt(monthKey.slice(0, 4), 10);
+  const monthIdx = parseInt(monthKey.slice(5, 7), 10) - 1;
+  return `${SHORT_MONTHS[monthIdx] ?? ""} ${year}`.trim();
+}
 
 const PERIOD_OPTIONS: { value: CancelledOrdersPeriod; label: string }[] = [
   { value: "monthly", label: "Monthly" },
@@ -33,41 +58,80 @@ export default function CancelledOrdersPage() {
   const [periodLabel, setPeriodLabel] = useState<string>("");
   const [loading, setLoading] = useState(true);
   const [period, setPeriod] = useState<CancelledOrdersPeriod>("monthly");
+  const [selectedMonth, setSelectedMonth] = useState<string | null>(null);
+  const [monthPickerOpen, setMonthPickerOpen] = useState(false);
+  const [monthPickerYear, setMonthPickerYear] = useState<number>(() => new Date().getFullYear());
 
   const [detailsModalOrder, setDetailsModalOrder] = useState<Order | null>(null);
   const [billModalOrderId, setBillModalOrderId] = useState<string | null>(null);
 
-  const fetchCancelledOrders = useCallback(async (selectedPeriod: CancelledOrdersPeriod) => {
-    try {
-      const res = await getCancelledOrders({ period: selectedPeriod });
-      setCancelledOrders(res.cancelledOrders);
-      setTotalCount(res.count ?? res.cancelledOrders.length);
-      setTotalRefunded(res.totalRefundedAmount);
-      setPeriodLabel(res.periodLabel || "");
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Unknown error";
-      toast.error("Failed to load cancelled orders: " + message);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const fetchCancelledOrders = useCallback(
+    async (selectedPeriod: CancelledOrdersPeriod, monthKey: string | null) => {
+      try {
+        const res = await getCancelledOrders(
+          monthKey ? { period: "monthly", month: monthKey } : { period: selectedPeriod },
+        );
+        setCancelledOrders(res.cancelledOrders);
+        setTotalCount(res.count ?? res.cancelledOrders.length);
+        setTotalRefunded(res.totalRefundedAmount);
+        setPeriodLabel(res.periodLabel || "");
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : "Unknown error";
+        toast.error("Failed to load cancelled orders: " + message);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [],
+  );
 
   useEffect(() => {
-    fetchCancelledOrders(period);
-  }, [fetchCancelledOrders, period]);
+    fetchCancelledOrders(period, selectedMonth);
+  }, [fetchCancelledOrders, period, selectedMonth]);
 
   const handlePeriodChange = (newPeriod: CancelledOrdersPeriod) => {
-    if (newPeriod === period) return;
+    if (newPeriod === period && !selectedMonth) return;
     setLoading(true);
+    setSelectedMonth(null);
     setPeriod(newPeriod);
+  };
+
+  const handleSelectMonth = (monthIndex0: number) => {
+    const now = new Date();
+    const currentMonthKey = formatMonthKey(now.getFullYear(), now.getMonth());
+    const nextMonthKey = formatMonthKey(monthPickerYear, monthIndex0);
+    const normalizedMonth = nextMonthKey === currentMonthKey ? null : nextMonthKey;
+
+    setMonthPickerOpen(false);
+    if (normalizedMonth === selectedMonth && period === "monthly") return;
+    setLoading(true);
+    setPeriod("monthly");
+    setSelectedMonth(normalizedMonth);
   };
 
   const handleRefresh = () => {
     setLoading(true);
-    fetchCancelledOrders(period);
+    fetchCancelledOrders(period, selectedMonth);
   };
 
-  const activePeriodLabel = PERIOD_OPTIONS.find((o) => o.value === period)?.label ?? "Monthly";
+  const handleMonthPickerOpenChange = (open: boolean) => {
+    if (open) {
+      const activeYear = selectedMonth
+        ? parseInt(selectedMonth.slice(0, 4), 10)
+        : new Date().getFullYear();
+      setMonthPickerYear(activeYear);
+    }
+    setMonthPickerOpen(open);
+  };
+
+  const activePeriodLabel = selectedMonth
+    ? "Monthly"
+    : PERIOD_OPTIONS.find((o) => o.value === period)?.label ?? "Monthly";
+  const now = new Date();
+  const currentYear = now.getFullYear();
+  const currentMonthIdx = now.getMonth();
+  const highlightedMonthKey =
+    selectedMonth ?? (period === "monthly" ? formatMonthKey(currentYear, currentMonthIdx) : null);
 
   return (
     <div className="space-y-6 pb-8">
@@ -103,12 +167,77 @@ export default function CancelledOrdersPage() {
 
       {/* Period filter strip */}
       <div className="flex flex-wrap items-center gap-1 p-1 bg-muted/40 rounded-lg border border-border w-fit">
-        <Calendar className="h-3.5 w-3.5 text-muted-foreground mx-2" />
+        <Popover open={monthPickerOpen} onOpenChange={handleMonthPickerOpenChange}>
+          <PopoverTrigger
+            type="button"
+            aria-label="Select month"
+            title="Select month"
+            className={`inline-flex items-center justify-center gap-1.5 h-8 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+              selectedMonth
+                ? "px-2.5 bg-secondary text-secondary-foreground shadow-xs"
+                : "w-8 text-muted-foreground hover:text-foreground hover:bg-muted"
+            }`}
+          >
+            <Calendar className="h-3.5 w-3.5" />
+            {selectedMonth && <span>{formatShortMonthYear(selectedMonth)}</span>}
+          </PopoverTrigger>
+          <PopoverContent className="w-64 p-3" align="start">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between border-b pb-2">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="xs"
+                  onClick={() => setMonthPickerYear((y) => y - 1)}
+                  className="h-7 w-7 p-0 cursor-pointer"
+                >
+                  <ChevronLeft className="h-3.5 w-3.5" />
+                </Button>
+                <span className="font-bold text-xs">{monthPickerYear}</span>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="xs"
+                  onClick={() => setMonthPickerYear((y) => y + 1)}
+                  disabled={monthPickerYear >= currentYear}
+                  className="h-7 w-7 p-0 cursor-pointer"
+                >
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </Button>
+              </div>
+
+              <div className="grid grid-cols-3 gap-1.5">
+                {SHORT_MONTHS.map((mName, idx) => {
+                  const isFuture =
+                    monthPickerYear > currentYear ||
+                    (monthPickerYear === currentYear && idx > currentMonthIdx);
+                  const monthKey = formatMonthKey(monthPickerYear, idx);
+                  const isSelected = highlightedMonthKey === monthKey;
+
+                  return (
+                    <Button
+                      key={mName}
+                      type="button"
+                      variant={isSelected ? "default" : "outline"}
+                      size="xs"
+                      disabled={isFuture}
+                      onClick={() => handleSelectMonth(idx)}
+                      className="h-8 text-xs cursor-pointer"
+                    >
+                      {isSelected && <Check className="h-3 w-3 mr-1" />}
+                      {mName}
+                    </Button>
+                  );
+                })}
+              </div>
+            </div>
+          </PopoverContent>
+        </Popover>
         {PERIOD_OPTIONS.map((opt) => (
           <Button
             key={opt.value}
             type="button"
-            variant={period === opt.value ? "secondary" : "ghost"}
+            variant={!selectedMonth && period === opt.value ? "secondary" : "ghost"}
             size="sm"
             onClick={() => handlePeriodChange(opt.value)}
             className="h-8 text-xs font-medium cursor-pointer"
@@ -181,7 +310,7 @@ export default function CancelledOrdersPage() {
                 ) : cancelledOrders.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={7} className="h-36 text-center text-muted-foreground text-sm">
-                      No cancelled orders in {activePeriodLabel.toLowerCase()}.
+                      No cancelled orders in {periodLabel || activePeriodLabel.toLowerCase()}.
                     </TableCell>
                   </TableRow>
                 ) : (
