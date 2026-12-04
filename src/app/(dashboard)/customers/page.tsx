@@ -6,7 +6,11 @@ import {
   type CustomerOrderSummary,
   type CustomerRetentionStats,
   type CustomerPeriod,
+  type Order,
 } from "@/lib/api";
+import { CustomerOrderHistorySheet } from "@/components/customers/customer-order-history-sheet";
+import { OrderDetailsModal } from "@/components/orders/order-details-modal";
+import { KitchenBillModal } from "@/components/orders/kitchen-bill-modal";
 import {
   Card,
   CardContent,
@@ -55,6 +59,7 @@ import {
   BarChart3,
   CheckCircle2,
   Calendar,
+  History,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -117,6 +122,9 @@ export default function CustomersPage() {
 
   const [segmentFilter, setSegmentFilter] = useState<"all" | "returning" | "first_time">("all");
   const [period, setPeriod] = useState<CustomerPeriod>("all");
+  const [historyCustomer, setHistoryCustomer] = useState<CustomerOrderSummary | null>(null);
+  const [detailsModalOrder, setDetailsModalOrder] = useState<Order | null>(null);
+  const [billModalOrderId, setBillModalOrderId] = useState<string | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
   const latestRequestIdRef = useRef(0);
 
@@ -683,6 +691,7 @@ export default function CustomersPage() {
                 <TableHead className="text-center text-xs font-semibold">Orders</TableHead>
                 <TableHead className="text-right text-xs font-semibold">Spent</TableHead>
                 <TableHead className="text-right text-xs font-semibold">Last order</TableHead>
+                <TableHead className="text-right text-xs font-semibold">History</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody className="text-xs">
@@ -695,11 +704,12 @@ export default function CustomersPage() {
                     <TableCell className="text-center"><Skeleton className="h-4 w-16 mx-auto" /></TableCell>
                     <TableCell className="text-right"><Skeleton className="h-4 w-16 ml-auto" /></TableCell>
                     <TableCell className="text-right"><Skeleton className="h-4 w-20 ml-auto" /></TableCell>
+                    <TableCell className="text-right"><Skeleton className="h-7 w-20 ml-auto" /></TableCell>
                   </TableRow>
                 ))
               ) : filteredCustomers.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={6} className="h-32 text-center text-muted-foreground text-sm">
+                  <TableCell colSpan={7} className="h-32 text-center text-muted-foreground text-sm">
                     {search
                       ? `No customers matching "${search}".`
                       : segmentFilter !== "all"
@@ -715,7 +725,11 @@ export default function CustomersPage() {
                   const isRegular = count >= 3 && count < 5;
 
                   return (
-                    <TableRow key={c.userId} className="hover:bg-muted/20">
+                    <TableRow
+                      key={c.userId}
+                      onClick={() => setHistoryCustomer(c)}
+                      className="hover:bg-muted/20 cursor-pointer transition-colors"
+                    >
                       <TableCell className="font-medium text-foreground">
                         <div className="flex items-center gap-2.5">
                           <div className={`flex size-7 items-center justify-center rounded-full text-[10px] font-semibold ${
@@ -775,6 +789,22 @@ export default function CustomersPage() {
                       <TableCell className="text-right text-muted-foreground font-mono tabular-nums">
                         {formatDate(c.lastOrderAt)}
                       </TableCell>
+
+                      <TableCell className="text-right">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="xs"
+                          className="h-7 text-xs gap-1 cursor-pointer"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setHistoryCustomer(c);
+                          }}
+                        >
+                          <History className="h-3 w-3" />
+                          Orders
+                        </Button>
+                      </TableCell>
                     </TableRow>
                   );
                 })
@@ -820,6 +850,27 @@ export default function CustomersPage() {
           </div>
         </div>
       </Card>
+
+      <CustomerOrderHistorySheet
+        customer={historyCustomer}
+        open={!!historyCustomer}
+        onOpenChange={(open) => !open && setHistoryCustomer(null)}
+        onSelectOrderDetails={(order) => setDetailsModalOrder(order)}
+        onPrintBill={(orderId) => setBillModalOrderId(orderId)}
+      />
+
+      <OrderDetailsModal
+        order={detailsModalOrder}
+        open={!!detailsModalOrder}
+        onOpenChange={(open) => !open && setDetailsModalOrder(null)}
+        onPrintBill={(orderId) => setBillModalOrderId(orderId)}
+      />
+
+      <KitchenBillModal
+        orderId={billModalOrderId}
+        open={!!billModalOrderId}
+        onOpenChange={(open) => !open && setBillModalOrderId(null)}
+      />
     </div>
   );
 }

@@ -896,6 +896,7 @@ export interface KitchenBill {
     orderType?: OrderType;
     dispatchDate?: string;
     dispatchSlot?: string;
+    notes?: string;
   };
   customer: {
     name: string;
@@ -1199,6 +1200,30 @@ export async function getCustomers(
   const qs = query.toString();
   return request<CustomersListResponse>(`/customers${qs ? `?${qs}` : ""}`, {
     ttlMs: 15 * 1000,
+    ...options,
+  });
+}
+
+export interface CustomerOrderHistoryResponse {
+  success: true;
+  customer: {
+    userId: string;
+    username: string;
+    phone: string;
+    email: string;
+    createdAt?: string | null;
+  };
+  summary: {
+    totalOrders: number;
+    totalSpent: number;
+    lastOrderAt?: string | null;
+  };
+  orders: Order[];
+}
+
+export async function getCustomerOrders(userId: string, options?: RequestOptions) {
+  return request<CustomerOrderHistoryResponse>(`/customers/${encodeURIComponent(userId)}/orders`, {
+    forceRefresh: true,
     ...options,
   });
 }
