@@ -244,6 +244,11 @@ export function OrderDetailsModal({
                   <span className="font-semibold">Note:</span> {order.deliveryAddress.borzoFormat.note}
                 </div>
               )}
+              {order.notes && order.notes.trim() !== (order.deliveryAddress.borzoFormat.note || "").trim() && (
+                <div className="text-xs text-amber-500 bg-amber-500/10 p-1.5 rounded border border-amber-500/20">
+                  <span className="font-semibold">Customer Note:</span> {order.notes}
+                </div>
+              )}
               {order.borzo?.trackingUrl && (
                 <div className="pt-2 border-t border-border flex items-center justify-between text-xs">
                   <span className="text-muted-foreground">Tracking:</span>

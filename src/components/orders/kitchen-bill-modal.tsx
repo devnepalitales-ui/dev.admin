@@ -82,6 +82,14 @@ export function KitchenBillModal({ orderId, open, onOpenChange }: KitchenBillMod
     const slotText = b.order.dispatchSlot
       ? `${b.order.dispatchDate ? `${b.order.dispatchDate} ` : ""}(${b.order.dispatchSlot})`
       : b.order.dispatchDate || "Scheduled";
+    const escapeHtml = (str: string) =>
+      str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    const addressNote = (b.customer.note || "").trim();
+    const customerOrderNote = (b.order.notes || "").trim();
 
     const itemsHtml = b.items
       .map((item) => {
@@ -239,8 +247,13 @@ export function KitchenBillModal({ orderId, open, onOpenChange }: KitchenBillMod
                 </td>
               </tr>
               ${
-                b.customer.note
-                  ? `<tr><td colspan="2" style="text-align: left; font-size: 10px; padding-top: 2px; font-weight: 700; color: #000000;">Note: ${b.customer.note}</td></tr>`
+                addressNote
+                  ? `<tr><td colspan="2" style="text-align: left; font-size: 10px; padding-top: 2px; font-weight: 700; color: #000000;">Note: ${escapeHtml(addressNote)}</td></tr>`
+                  : ""
+              }
+              ${
+                customerOrderNote && customerOrderNote !== addressNote
+                  ? `<tr><td colspan="2" style="text-align: left; font-size: 10px; padding-top: 3px; font-weight: 800; color: #000000;">Customer Note: ${escapeHtml(customerOrderNote)}</td></tr>`
                   : ""
               }
             </table>
@@ -448,6 +461,13 @@ export function KitchenBillModal({ orderId, open, onOpenChange }: KitchenBillMod
                   <tr>
                     <td colSpan={2} className="text-left text-[9.5px] italic text-neutral-700 pt-0.5">
                       Note: {bill.customer.note}
+                    </td>
+                  </tr>
+                )}
+                {bill.order.notes && bill.order.notes.trim() !== (bill.customer.note || "").trim() && (
+                  <tr>
+                    <td colSpan={2} className="text-left text-[10px] font-bold text-black bg-amber-100/80 border border-amber-400/60 rounded px-1.5 py-0.5 mt-1">
+                      Customer Note: {bill.order.notes}
                     </td>
                   </tr>
                 )}

@@ -103,9 +103,17 @@ export async function generateKitchenBillPdf(bill: KitchenBill): Promise<Uint8Ar
     lines.push({ text: l });
   }
 
-  if (bill.customer.note) {
-    for (const l of wrapText(`Note: ${bill.customer.note}`, COLS)) {
+  const addressNote = (bill.customer.note || "").trim();
+  if (addressNote) {
+    for (const l of wrapText(`Note: ${addressNote}`, COLS)) {
       lines.push({ text: l });
+    }
+  }
+
+  const customerOrderNote = (bill.order.notes || "").trim();
+  if (customerOrderNote && customerOrderNote !== addressNote) {
+    for (const l of wrapText(`Customer Note: ${customerOrderNote}`, COLS)) {
+      lines.push({ text: l, bold: true });
     }
   }
 
