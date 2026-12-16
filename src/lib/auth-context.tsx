@@ -7,7 +7,7 @@ interface AuthContextType {
   admin: Admin | null;
   isLoading: boolean;
   isAuthenticated: boolean;
-  login: (identifier: string, password: string) => Promise<void>;
+  login: (identifier: string, password: string) => Promise<Admin>;
   logout: () => Promise<void>;
   checkAuth: () => Promise<void>;
 }
@@ -54,12 +54,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     checkAuth();
   }, [checkAuth]);
 
-  const login = async (identifier: string, password: string) => {
+  const login = async (identifier: string, password: string): Promise<Admin> => {
     const data = await apiLogin(identifier, password);
     setAdmin(data.admin);
     if (typeof window !== "undefined") {
       localStorage.setItem(PROFILE_KEY, JSON.stringify(data.admin));
     }
+    return data.admin;
   };
 
   const logout = async () => {

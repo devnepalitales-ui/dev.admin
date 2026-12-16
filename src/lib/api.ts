@@ -189,11 +189,14 @@ async function request<T = unknown>(
 
 // ─── Auth ────────────────────────────────────────────────────────
 
+export type AdminRole = "admin" | "counter" | "kitchen";
+
 export interface Admin {
   id: string;
   name: string;
   email: string;
   phone: string;
+  role?: AdminRole;
 }
 
 export async function login(identifier: string, password: string) {
@@ -795,6 +798,8 @@ export interface Order {
   discount: number;
   totalAmount: number;
   notes?: string;
+  source?: "online" | "admin_kot";
+  kotNumber?: string;
   status: OrderStatus;
   canCustomerCancelUntil: string;
   dispatchDate?: string;
@@ -890,6 +895,8 @@ export interface KitchenBill {
   order: {
     orderNumber: string;
     invoiceNumber?: string;
+    kotNumber?: string;
+    source?: "online" | "admin_kot";
     orderId: string;
     date: string;
     status: string;
@@ -934,6 +941,7 @@ export async function getOrders(
   params?: {
     status?: string;
     date?: string;
+    source?: "online" | "admin_kot";
     search?: string;
     page?: number;
     limit?: number;
@@ -943,6 +951,7 @@ export async function getOrders(
   const query = new URLSearchParams();
   if (params?.status) query.set("status", params.status);
   if (params?.date) query.set("date", params.date);
+  if (params?.source) query.set("source", params.source);
   if (params?.search) query.set("search", params.search);
   if (params?.page) query.set("page", String(params.page));
   if (params?.limit) query.set("limit", String(params.limit));
@@ -1325,6 +1334,123 @@ export async function getInventoryPrep(date?: string, options?: RequestOptions) 
   return request<InventoryPrepResponse>(`/inventory-prep${query}`, {
     ttlMs: 15 * 1000,
     ...options,
+  });
+}
+
+// ─── Counter / KOT POS Ordering ──────────────────────────────────
+
+export type KotPaymentMode = "cash" | "upi" | "card" | "cod";
+
+export interface CreateKotOrderPayload {
+  orderType: OrderType;
+  items: Array<{
+    productId: string;
+    quantity: number;
+    addons?: Array<{ addonId: string; quantity: number }>;
+  }>;
+  addons?: Array<{ addonId: string; quantity: number }>;
+  customer?: {
+    name?: string;
+    phone?: string;
+    email?: string;
+  };
+  address?: {
+    flatNumber?: string;
+    wing?: string;
+    addressLine1?: string;
+    addressLine2?: string;
+    street?: string;
+    building?: string;
+    floor?: string;
+    apartment?: string;
+    landmark?: string;
+    city?: string;
+    pincode?: string;
+  };
+  paymentMode?: KotPaymentMode;
+  initialStatus?: "placed" | "preparing";
+  discount?: number;
+  deliveryFee?: number;
+  notes?: string;
+  syncWithOrderWindow?: boolean;
+  dispatchDate?: string;
+  dispatchSlotId?: string;
+}
+
+export interface KotWindowSlot {
+  id: string;
+  start: string;
+  end: string;
+  label: string;
+  maxCapacity: number;
+  availableCapacity: number;
+  isFull: boolean;
+}
+
+export interface KotWindowStatusResponse {
+  success: true;
+  window: {
+    isOpen: boolean;
+    message: string;
+  };
+  dispatchDate: string;
+  dispatchDisplayDate: string;
+  slots: KotWindowSlot[];
+}
+
+export interface KotCustomerLookupAddress {
+  label?: string;
+  flatNumber?: string;
+  wing?: string;
+  addressLine1?: string;
+  addressLine2?: string;
+  street: string;
+  building?: string;
+  floor?: string;
+  apartment?: string;
+  landmark?: string;
+  city?: string;
+  pincode?: string;
+  display: string;
+}
+
+export interface KotCustomerLookupItem {
+  userId?: string;
+  name: string;
+  phone: string;
+  email?: string;
+  addresses: KotCustomerLookupAddress[];
+}
+
+export async function createKotOrder(payload: CreateKotOrderPayload) {
+  return request<{ success: true; message: string; order: Order }>("/orders/kot", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function lookupKotCustomer(query: string) {
+  return request<{ success: true; customers: KotCustomerLookupItem[] }>(
+    `/orders/kot/customer-lookup?q=${encodeURIComponent(query)}`,
+    { forceRefresh: true },
+  );
+}
+
+export async function getRecentKotOrders() {
+  return request<{ success: true; date: string; orders: Order[] }>("/orders/kot/recent", {
+    forceRefresh: true,
+  });
+}
+
+export async function getKotWindowStatus() {
+  return request<KotWindowStatusResponse>("/orders/kot/window-status", {
+    forceRefresh: true,
+  });
+}
+
+export async function deleteKotOrder(orderId: string) {
+  return request<{ success: true; message: string }>(`/orders/${encodeURIComponent(orderId)}`, {
+    method: "DELETE",
   });
 }
 
