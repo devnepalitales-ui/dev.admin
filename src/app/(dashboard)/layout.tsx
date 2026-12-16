@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
+import type { AdminRole } from "@/lib/api";
 import { OrderEventsProvider } from "@/hooks/use-order-events";
 import { OrderAudioControl } from "@/components/order-audio-control";
 import {
@@ -47,39 +48,67 @@ import {
   Store,
   LogOut,
   ChevronsUpDown,
+  ReceiptText,
+  ClipboardList,
 } from "lucide-react";
 import Link from "next/link";
 
-const navItems = [
-  { title: "Dashboard", href: "/", icon: LayoutDashboard },
-  { title: "Orders (Live)", href: "/orders", icon: ShoppingBag },
-  { title: "Cancelled Orders", href: "/orders/cancelled", icon: Ban },
-  { title: "Reports", href: "/reports", icon: BarChart3 },
-  { title: "Customers", href: "/customers", icon: Users },
-  { title: "Kitchen Prep", href: "/inventory-prep", icon: ChefHat },
-  { title: "Products", href: "/products", icon: UtensilsCrossed },
-  { title: "Add-ons", href: "/addons", icon: PlusCircle },
-  { title: "Categories", href: "/categories", icon: FolderOpen },
-  { title: "Order Windows", href: "/order-windows", icon: Clock },
-  { title: "Dispatch Windows", href: "/dispatch-windows", icon: Truck },
-  { title: "Order types", href: "/order-settings", icon: Store },
-  { title: "Weekly Off", href: "/weekly-off", icon: CalendarOff },
-  { title: "Holidays", href: "/holidays", icon: CalendarDays },
-  { title: "FAQs", href: "/faqs", icon: HelpCircle },
+const navItems: Array<{
+  title: string;
+  href: string;
+  icon: typeof LayoutDashboard;
+  roles: AdminRole[];
+}> = [
+  { title: "Dashboard", href: "/", icon: LayoutDashboard, roles: ["admin"] },
+  { title: "Counter POS", href: "/kot", icon: ReceiptText, roles: ["admin", "counter"] },
+  { title: "Orders (Live)", href: "/orders", icon: ShoppingBag, roles: ["admin", "kitchen"] },
+  { title: "POS Orders", href: "/orders/pos", icon: ClipboardList, roles: ["admin", "kitchen", "counter"] },
+  { title: "Cancelled Orders", href: "/orders/cancelled", icon: Ban, roles: ["admin"] },
+  { title: "Reports", href: "/reports", icon: BarChart3, roles: ["admin"] },
+  { title: "Customers", href: "/customers", icon: Users, roles: ["admin"] },
+  { title: "Kitchen Prep", href: "/inventory-prep", icon: ChefHat, roles: ["admin"] },
+  { title: "Products", href: "/products", icon: UtensilsCrossed, roles: ["admin"] },
+  { title: "Add-ons", href: "/addons", icon: PlusCircle, roles: ["admin"] },
+  { title: "Categories", href: "/categories", icon: FolderOpen, roles: ["admin"] },
+  { title: "Order Windows", href: "/order-windows", icon: Clock, roles: ["admin"] },
+  { title: "Dispatch Windows", href: "/dispatch-windows", icon: Truck, roles: ["admin"] },
+  { title: "Order types", href: "/order-settings", icon: Store, roles: ["admin"] },
+  { title: "Weekly Off", href: "/weekly-off", icon: CalendarOff, roles: ["admin"] },
+  { title: "Holidays", href: "/holidays", icon: CalendarDays, roles: ["admin"] },
+  { title: "FAQs", href: "/faqs", icon: HelpCircle, roles: ["admin"] },
 ];
+
+function getDefaultRouteForRole(role: AdminRole): string {
+  if (role === "counter") return "/kot";
+  if (role === "kitchen") return "/orders";
+  return "/";
+}
+
+function isRouteAllowedForRole(pathname: string, role: AdminRole): boolean {
+  if (role === "admin") return true;
+  if (role === "counter") return pathname === "/kot" || pathname === "/orders/pos";
+  if (role === "kitchen") return pathname === "/orders" || pathname === "/orders/pos";
+  return false;
+}
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const { admin, isLoading, isAuthenticated, logout } = useAuth();
+  const role: AdminRole = admin?.role || "admin";
+  const homeRoute = getDefaultRouteForRole(role);
+  const visibleNavItems = navItems.filter((item) => item.roles.includes(role));
+  const isRouteAllowed = isRouteAllowedForRole(pathname, role);
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
       router.replace("/login");
+    } else if (!isLoading && isAuthenticated && !isRouteAllowed) {
+      router.replace(homeRoute);
     }
-  }, [isLoading, isAuthenticated, router]);
+  }, [isLoading, isAuthenticated, isRouteAllowed, homeRoute, router]);
 
-  if (isLoading || !isAuthenticated) {
+  if (isLoading || !isAuthenticated || !isRouteAllowed) {
     return (
       <div className="flex min-h-svh items-center justify-center">
         <div className="flex flex-col items-center gap-3">
@@ -102,10 +131,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <SidebarHeader>
             <SidebarMenu>
               <SidebarMenuItem>
-                <SidebarMenuButton size="lg" render={<Link href="/" />}>
+                <SidebarMenuButton size="lg" render={<Link href={homeRoute} />}>
                   <div className="grid flex-1 text-left text-sm leading-tight px-1">
                     <span className="truncate font-bold text-base text-foreground tracking-tight">Nepali Tales</span>
-                    <span className="truncate text-xs text-muted-foreground">Admin Panel</span>
+                    <span className="truncate text-xs text-muted-foreground capitalize">
+                      {role === "admin" ? "Admin Panel" : `${role} Panel`}
+                    </span>
                   </div>
                 </SidebarMenuButton>
               </SidebarMenuItem>
@@ -117,7 +148,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               <SidebarGroupLabel>Management</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
-                  {navItems.map((item) => (
+                  {visibleNavItems.map((item) => (
                     <SidebarMenuItem key={item.href}>
                       <SidebarMenuButton
                         render={<Link href={item.href} />}

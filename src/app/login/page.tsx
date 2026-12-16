@@ -12,17 +12,20 @@ import { Loader2 } from "lucide-react";
 
 export default function LoginPage() {
   const router = useRouter();
-  const { login, isAuthenticated, isLoading: authLoading } = useAuth();
+  const { login, admin, isAuthenticated, isLoading: authLoading } = useAuth();
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
+  const getHomeRoute = (role?: string) =>
+    role === "counter" ? "/kot" : role === "kitchen" ? "/orders" : "/";
+
   useEffect(() => {
     if (!authLoading && isAuthenticated) {
-      router.replace("/");
+      router.replace(getHomeRoute(admin?.role));
     }
-  }, [authLoading, isAuthenticated, router]);
+  }, [authLoading, isAuthenticated, admin?.role, router]);
 
   if (authLoading || isAuthenticated) {
     return (
@@ -38,8 +41,8 @@ export default function LoginPage() {
     setIsLoading(true);
 
     try {
-      await login(identifier, password);
-      router.push("/");
+      const loggedInAdmin = await login(identifier, password);
+      router.push(getHomeRoute(loggedInAdmin?.role));
     } catch (err) {
       if (err instanceof ApiError) {
         if (err.status >= 500) {
