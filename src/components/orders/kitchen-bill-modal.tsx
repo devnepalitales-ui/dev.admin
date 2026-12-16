@@ -209,7 +209,7 @@ export function KitchenBillModal({ orderId, open, onOpenChange }: KitchenBillMod
 
             <div class="dashed-line"></div>
             <div class="center bold" style="font-size: 12.5px; letter-spacing: 2px; color: #000000; padding: 1px 0;">
-              RECEIPT
+              ${b.order.kotNumber ? `KOT: ${b.order.kotNumber}` : "RECEIPT"}
             </div>
             <div class="dashed-line"></div>
 
@@ -418,7 +418,7 @@ export function KitchenBillModal({ orderId, open, onOpenChange }: KitchenBillMod
             </div>
 
             <div className="text-center text-[10px] font-bold py-1 border-t border-b border-dashed border-black">
-              ---------------- RECEIPT ----------------
+              {bill.order.kotNumber ? `---------------- KOT: ${bill.order.kotNumber} ----------------` : "---------------- RECEIPT ----------------"}
             </div>
 
             {/* Customer & Order Meta Table */}
