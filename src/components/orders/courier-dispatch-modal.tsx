@@ -129,7 +129,7 @@ export function CourierDispatchModal({
       track +
       `\n*Drop Location:*\n${dropAddress}\n` +
       (dropNote ? `Note: ${dropNote}\n` : "") +
-      `\n*Delivery Fee:* As per policy, courier delivery charges are paid directly to the delivery rider upon arrival.\n\n` +
+      `\n*Delivery Fee:* As per policy, courier delivery charges should be paid directly to the delivery rider upon arrival.\n\n` +
       `Enjoy your hot meal!\n` +
       `*Nepali Tales Cloud Kitchen*`
     );
