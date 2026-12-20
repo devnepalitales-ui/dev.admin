@@ -279,7 +279,7 @@ export function KitchenBillModal({ orderId, open, onOpenChange }: KitchenBillMod
             <table style="width: 100%; font-size: 11px; color: #000000; line-height: 1.35; font-weight: 700;">
               <tr style="font-weight: 900; font-size: 11.5px;">
                 <td style="text-align: left; padding: 3px 0 2px 0;">
-                  Mode: ${b.payment.mode === "RAZORPAY" ? "Online (Pre-Paid)" : b.payment.mode}
+                  Mode: ${b.payment.mode === "RAZORPAY" || b.payment.mode === "PHONEPE" ? "Online (Pre-Paid)" : b.payment.mode}
                 </td>
                 <td style="text-align: right; padding: 3px 0 2px 0;">
                   ${isPickup ? "Self-Pickup" : "Delivery"}
@@ -514,7 +514,7 @@ export function KitchenBillModal({ orderId, open, onOpenChange }: KitchenBillMod
               <tbody>
                 <tr className="font-bold text-xs">
                   <td className="text-left py-1">
-                    Mode: {bill.payment.mode === "RAZORPAY" ? "Online (Pre-Paid)" : bill.payment.mode}
+                    Mode: {bill.payment.mode === "RAZORPAY" || bill.payment.mode === "PHONEPE" ? "Online (Pre-Paid)" : bill.payment.mode}
                   </td>
                   <td className="text-right py-1">
                     {bill.order.orderType === "pickup" ? "Self-Pickup" : "Delivery"}

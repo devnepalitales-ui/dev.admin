@@ -665,13 +665,16 @@ export async function reorderFaqs(faqIds: string[]) {
   });
 }
 
-// ─── Order type settings (pickup / delivery) ─────────────────────
+// ─── Order type & payment gateway settings ───────────────────────
+
+export type ActivePaymentGateway = "phonepe" | "razorpay";
 
 export interface OrderSettings {
   pickupEnabled: boolean;
   deliveryEnabled: boolean;
   deliveryFee: number;
   pickupInstructions: string;
+  paymentGateway?: ActivePaymentGateway;
 }
 
 export async function getOrderSettings(options?: RequestOptions) {
@@ -751,21 +754,30 @@ export interface OrderDeliveryAddress {
 export interface OrderPayment {
   provider: string;
   mode?: string;
+  merchantOrderId?: string;
+  phonepeOrderId?: string;
+  phonepeTransactionId?: string;
+  paymentMode?: string;
+  utr?: string;
   razorpayOrderId?: string;
   razorpayPaymentId?: string;
   razorpaySignature?: string;
-  status: "pending" | "paid" | "failed";
+  status: "pending" | "paid" | "failed" | "refunded";
   paidAt?: string;
 }
 
 export interface OrderRefund {
-  status: "none" | "refunded" | "declined";
+  status: "none" | "initiated" | "pending" | "refunded" | "failed" | "declined";
   amount: number;
   type: "full" | "partial" | "decline";
   reason?: string;
-  razorpayRefundId?: string;
+  merchantRefundId?: string;
+  phonepeRefundId?: string | null;
+  razorpayRefundId?: string | null;
+  refundUtr?: string;
   refundedAt?: string;
   notes?: string;
+  error?: string;
 }
 
 export interface OrderBorzo {

@@ -99,7 +99,8 @@ export function CancelOrderModal({
               Cancel Order #{order.orderNumber}
             </DialogTitle>
             <DialogDescription>
-              Cancel this confirmed order and issue a manual Razorpay refund decision.
+              Cancel this confirmed order and issue a refund decision via{" "}
+              {order.payment?.provider === "phonepe" ? "PhonePe" : "Razorpay"}.
             </DialogDescription>
           </DialogHeader>
 
@@ -110,7 +111,14 @@ export function CancelOrderModal({
             </div>
             <div className="text-muted-foreground">
               Payment Status: <span className="font-semibold text-foreground uppercase">{order.payment.status}</span>
-              {order.payment.razorpayPaymentId && ` • Txn: ${order.payment.razorpayPaymentId}`}
+              {(order.payment.phonepeTransactionId ||
+                order.payment.razorpayPaymentId ||
+                order.payment.merchantOrderId) &&
+                ` • Txn: ${
+                  order.payment.phonepeTransactionId ||
+                  order.payment.razorpayPaymentId ||
+                  order.payment.merchantOrderId
+                }`}
             </div>
           </div>
 
@@ -161,7 +169,8 @@ export function CancelOrderModal({
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="full">
-                  Full Refund (₹{order.totalAmount}) — Automated via Razorpay
+                  Full Refund (₹{order.totalAmount}) — Automated via{" "}
+                  {order.payment?.provider === "phonepe" ? "PhonePe" : "Razorpay"}
                 </SelectItem>
                 <SelectItem value="partial">
                   Partial Refund — Specify custom amount

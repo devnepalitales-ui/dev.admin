@@ -355,9 +355,14 @@ export function OrderDetailsModal({
                   <span className="text-muted-foreground">Admin Notes:</span> {order.refund.notes}
                 </div>
               )}
-              {order.refund.razorpayRefundId && (
+              {(order.refund.phonepeRefundId ||
+                order.refund.razorpayRefundId ||
+                order.refund.merchantRefundId) && (
                 <div className="font-mono text-[11px] text-muted-foreground">
-                  Razorpay Refund ID: {order.refund.razorpayRefundId}
+                  {order.payment?.provider === "phonepe" ? "PhonePe" : "Razorpay"} Refund ID:{" "}
+                  {order.refund.phonepeRefundId ||
+                    order.refund.razorpayRefundId ||
+                    order.refund.merchantRefundId}
                 </div>
               )}
             </div>

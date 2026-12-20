@@ -182,7 +182,7 @@ function exportOrdersToCsv(orders: Order[], dateDisplay: string) {
       o.deliveryFee,
       o.discount,
       o.totalAmount,
-      escapeCsv(o.payment?.mode || o.payment?.provider || "Razorpay"),
+      escapeCsv(o.payment?.paymentMode || o.payment?.mode || o.payment?.provider || "Online"),
       escapeCsv(o.payment?.status || "PAID"),
       escapeCsv(o.dispatchSlot?.label || o.dispatchDate || ""),
       escapeCsv(o.notes || ""),

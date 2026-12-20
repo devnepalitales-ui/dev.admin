@@ -266,7 +266,7 @@ export default function CancelledOrdersPage() {
         <Card className="border-emerald-500/20 bg-emerald-500/5 py-0 gap-0">
           <CardContent className="p-5 space-y-2">
             <div className="text-xs text-muted-foreground">
-              Total Razorpay refunds issued
+              Total refunds issued
             </div>
             <div className="text-2xl font-bold font-mono text-emerald-400 tabular-nums">
               {loading ? <Skeleton className="h-8 w-24" /> : `₹${totalRefunded.toLocaleString("en-IN")}`}
@@ -351,6 +351,14 @@ export default function CancelledOrdersPage() {
                             <Badge variant="outline" className="border-emerald-500/50 text-emerald-400 bg-emerald-500/10 text-[11px]">
                               Refunded ({refund.type})
                             </Badge>
+                          ) : refund?.status === "pending" || refund?.status === "initiated" ? (
+                            <Badge variant="outline" className="border-amber-500/50 text-amber-400 bg-amber-500/10 text-[11px]">
+                              Processing ({refund.type})
+                            </Badge>
+                          ) : refund?.status === "failed" ? (
+                            <Badge variant="outline" className="border-rose-500/50 text-rose-400 bg-rose-500/10 text-[11px]">
+                              Failed ({refund.type})
+                            </Badge>
                           ) : refund?.status === "declined" ? (
                             <Badge variant="outline" className="border-rose-500/50 text-rose-400 bg-rose-500/10 text-[11px]">
                               Declined
@@ -373,9 +381,9 @@ export default function CancelledOrdersPage() {
                           {refund?.notes && (
                             <div className="text-[11px] truncate italic">{refund.notes}</div>
                           )}
-                          {refund?.razorpayRefundId && (
+                          {(refund?.phonepeRefundId || refund?.razorpayRefundId || refund?.merchantRefundId) && (
                             <div className="font-mono text-[10px] text-muted-foreground truncate">
-                              ID: {refund.razorpayRefundId}
+                              ID: {refund.phonepeRefundId || refund.razorpayRefundId || refund.merchantRefundId}
                             </div>
                           )}
                         </TableCell>

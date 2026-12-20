@@ -164,7 +164,7 @@ export async function generateKitchenBillPdf(bill: KitchenBill): Promise<Uint8Ar
 
   // 4. Fulfillment & Payment Mode
   lines.push({
-    left: `Mode: ${bill.payment.mode === "RAZORPAY" ? "Online (Pre-Paid)" : bill.payment.mode}`,
+    left: `Mode: ${bill.payment.mode === "RAZORPAY" || bill.payment.mode === "PHONEPE" ? "Online (Pre-Paid)" : bill.payment.mode}`,
     right: isPickup ? "Self-Pickup" : "Delivery",
     bold: true,
   });
