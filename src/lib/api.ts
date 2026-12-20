@@ -675,6 +675,7 @@ export interface OrderSettings {
   deliveryFee: number;
   pickupInstructions: string;
   paymentGateway?: ActivePaymentGateway;
+  allowlistedTestEmails?: string[];
 }
 
 export async function getOrderSettings(options?: RequestOptions) {
