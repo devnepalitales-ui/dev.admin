@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Loader2, Bike, Store, CreditCard, ShieldCheck, FlaskConical } from "lucide-react";
+import { Loader2, Bike, Store, CreditCard, ShieldCheck } from "lucide-react";
 
 export default function OrderSettingsPage() {
   const [pickupEnabled, setPickupEnabled] = useState(true);
@@ -30,7 +30,6 @@ export default function OrderSettingsPage() {
   const [pickupInstructions, setPickupInstructions] = useState("");
   const [paymentGateway, setPaymentGateway] =
     useState<ActivePaymentGateway>("phonepe");
-  const [testEmailsText, setTestEmailsText] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -42,7 +41,6 @@ export default function OrderSettingsPage() {
       setDeliveryFee(String(res.settings.deliveryFee));
       setPickupInstructions(res.settings.pickupInstructions);
       setPaymentGateway(res.settings.paymentGateway || "phonepe");
-      setTestEmailsText((res.settings.allowlistedTestEmails || []).join("\n"));
     } catch {
       toast.error("Failed to load order settings");
     } finally {
@@ -60,32 +58,15 @@ export default function OrderSettingsPage() {
       return;
     }
 
-    const parsedTestEmails = testEmailsText
-      .split(/[\s,;]+/)
-      .map((s) => s.trim().toLowerCase())
-      .filter(Boolean);
-
-    const invalidEmail = parsedTestEmails.find(
-      (email) => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email),
-    );
-    if (invalidEmail) {
-      toast.error(`Invalid test email address: ${invalidEmail}`);
-      return;
-    }
-
     setSaving(true);
     try {
-      const res = await updateOrderSettings({
+      await updateOrderSettings({
         pickupEnabled,
         deliveryEnabled,
         deliveryFee: Number(deliveryFee) || 0,
         pickupInstructions: pickupInstructions.trim(),
         paymentGateway,
-        allowlistedTestEmails: Array.from(new Set(parsedTestEmails)),
       });
-      if (res.settings?.allowlistedTestEmails) {
-        setTestEmailsText(res.settings.allowlistedTestEmails.join("\n"));
-      }
       toast.success(
         `Settings saved (Active gateway: ${paymentGateway === "phonepe" ? "PhonePe" : "Razorpay"})`,
       );
@@ -242,31 +223,6 @@ export default function OrderSettingsPage() {
           </CardContent>
         </Card>
       </div>
-
-      <Card className="border-border/60 py-0 gap-0 max-w-4xl">
-        <CardHeader className="p-5 pb-3 border-b border-border/60">
-          <CardTitle className="text-base font-semibold flex items-center gap-2">
-            <FlaskConical className="h-4 w-4 text-muted-foreground" />
-            Allowlisted Test Users
-          </CardTitle>
-          <CardDescription className="text-xs">
-            Signed-in customers using these emails can place live test orders on the storefront even when the ordering window is closed or during Weekly Off. Public customers remain blocked.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="p-5 flex flex-col gap-2">
-          <Label htmlFor="allowlisted-test-emails">
-            Tester Emails (one per line or comma-separated)
-          </Label>
-          <Textarea
-            id="allowlisted-test-emails"
-            value={testEmailsText}
-            onChange={(e) => setTestEmailsText(e.target.value)}
-            placeholder="ankitbhavarthe123@gmail.com&#10;bhavartheankit@gmail.com"
-            rows={4}
-            className="font-mono text-xs"
-          />
-        </CardContent>
-      </Card>
 
       <Button
         size="sm"
