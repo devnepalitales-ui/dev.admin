@@ -58,6 +58,7 @@ import {
   Trash2,
   Truck,
   User,
+  UtensilsCrossed,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -137,6 +138,7 @@ export default function KotPosPage() {
   const [deliveryFeeInput, setDeliveryFeeInput] = useState<string>("0");
   const [discountInput, setDiscountInput] = useState<string>("0");
   const [notes, setNotes] = useState("");
+  const [cutleryRequired, setCutleryRequired] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   // Recent KOTs & Print Modal
@@ -235,6 +237,9 @@ export default function KotPosPage() {
         if (typeof draft.deliveryFeeInput === "string") setDeliveryFeeInput(draft.deliveryFeeInput);
         if (typeof draft.discountInput === "string") setDiscountInput(draft.discountInput);
         if (typeof draft.notes === "string") setNotes(draft.notes);
+        if (typeof draft.cutleryRequired === "boolean") {
+          setCutleryRequired(draft.cutleryRequired);
+        }
         if (typeof draft.syncWithOrderWindow === "boolean") {
           setSyncWithOrderWindow(draft.syncWithOrderWindow);
         }
@@ -269,6 +274,7 @@ export default function KotPosPage() {
           deliveryFeeInput,
           discountInput,
           notes,
+          cutleryRequired,
           syncWithOrderWindow,
           selectedSlotId,
         }),
@@ -294,6 +300,7 @@ export default function KotPosPage() {
     deliveryFeeInput,
     discountInput,
     notes,
+    cutleryRequired,
     syncWithOrderWindow,
     selectedSlotId,
   ]);
@@ -563,6 +570,7 @@ export default function KotPosPage() {
     setAddressPincode("");
     setDiscountInput("0");
     setNotes("");
+    setCutleryRequired(false);
     setDeliveryFeeInput(orderType === "delivery" ? String(defaultDeliveryFee) : "0");
   };
 
@@ -690,6 +698,7 @@ export default function KotPosPage() {
         discount,
         deliveryFee,
         notes: notes.trim() || undefined,
+        cutleryRequired,
         ...(syncWithOrderWindow
           ? {
               syncWithOrderWindow: true,
@@ -1530,6 +1539,26 @@ export default function KotPosPage() {
                 className="h-8 text-xs"
               />
             </div>
+
+            {/* Cutlery Required Toggle */}
+            <label className="flex items-center justify-between rounded-md border bg-muted/20 px-2.5 py-2 text-xs cursor-pointer select-none">
+              <div className="flex items-center gap-2">
+                <UtensilsCrossed className="h-3.5 w-3.5 text-muted-foreground" />
+                <div>
+                  <span className="font-medium text-foreground">Cutlery Required</span>
+                  <span className="text-[10px] text-muted-foreground ml-1.5">(₹0)</span>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] font-medium text-muted-foreground">
+                  {cutleryRequired ? "Yes" : "No"}
+                </span>
+                <Switch
+                  checked={cutleryRequired}
+                  onCheckedChange={setCutleryRequired}
+                />
+              </div>
+            </label>
 
             <Separator />
 

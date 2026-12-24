@@ -117,6 +117,15 @@ export async function generateKitchenBillPdf(bill: KitchenBill): Promise<Uint8Ar
     }
   }
 
+  if (typeof bill.order.cutleryRequired === "boolean") {
+    lines.push({
+      text: bill.order.cutleryRequired
+        ? "CUTLERY: YES (REQUIRED)"
+        : "CUTLERY: NO (NOT REQUIRED)",
+      bold: true,
+    });
+  }
+
   lines.push(divider);
 
   // 3. Item Breakdown Table (Product Name & Quantity only)

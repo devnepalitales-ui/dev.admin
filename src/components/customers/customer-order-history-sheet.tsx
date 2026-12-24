@@ -180,6 +180,18 @@ export function CustomerOrderHistorySheet({
                         <Badge variant="outline" className="text-[10px] capitalize">
                           {isPickup ? "Pickup" : "Delivery"}
                         </Badge>
+                        {typeof order.cutleryRequired === "boolean" && (
+                          <Badge
+                            variant="outline"
+                            className={`text-[10px] ${
+                              order.cutleryRequired
+                                ? "border-amber-500/40 text-amber-500"
+                                : "text-muted-foreground"
+                            }`}
+                          >
+                            {order.cutleryRequired ? "Cutlery: Yes" : "No Cutlery"}
+                          </Badge>
+                        )}
                       </div>
                       <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
                         <Clock className="h-3 w-3" />

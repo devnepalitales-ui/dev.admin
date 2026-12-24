@@ -249,6 +249,18 @@ export function OrderDetailsModal({
                   <span className="font-semibold">Customer Note:</span> {order.notes}
                 </div>
               )}
+              {typeof order.cutleryRequired === "boolean" && (
+                <div
+                  className={`text-xs p-1.5 rounded border font-medium ${
+                    order.cutleryRequired
+                      ? "text-sky-400 bg-sky-500/10 border-sky-500/20"
+                      : "text-emerald-400 bg-emerald-500/10 border-emerald-500/20"
+                  }`}
+                >
+                  <span className="font-semibold">Cutlery:</span>{" "}
+                  {order.cutleryRequired ? "Yes (Required)" : "No (Not Required)"}
+                </div>
+              )}
               {order.borzo?.trackingUrl && (
                 <div className="pt-2 border-t border-border flex items-center justify-between text-xs">
                   <span className="text-muted-foreground">Tracking:</span>

@@ -489,10 +489,18 @@ export default function InventoryPrepPage() {
             <div className="text-2xl font-bold font-mono text-foreground tabular-nums">
               {loading ? <Skeleton className="h-8 w-16" /> : data?.summary.totalOrders ?? 0}
             </div>
-            <div className="text-[11px] text-muted-foreground flex items-center gap-2 tabular-nums">
+            <div className="text-[11px] text-muted-foreground flex items-center gap-2 flex-wrap tabular-nums">
               <span>{data?.summary.deliveryOrders ?? 0} delivery</span>
               <span>·</span>
               <span>{data?.summary.pickupOrders ?? 0} pickup</span>
+              {(data?.summary.cutleryRequiredOrders ?? 0) > 0 && (
+                <>
+                  <span>·</span>
+                  <span className="text-amber-600 dark:text-amber-400 font-medium">
+                    {data?.summary.cutleryRequiredOrders} cutlery
+                  </span>
+                </>
+              )}
             </div>
           </CardContent>
         </Card>
@@ -1532,6 +1540,20 @@ export default function InventoryPrepPage() {
                         {ord.notes && (
                           <div className="mt-1 text-[11px] text-amber-600 dark:text-amber-400 italic">
                             Note: &ldquo;{ord.notes}&rdquo;
+                          </div>
+                        )}
+                        {typeof ord.cutleryRequired === "boolean" && (
+                          <div className="mt-1">
+                            <Badge
+                              variant="outline"
+                              className={`text-[10px] ${
+                                ord.cutleryRequired
+                                  ? "border-amber-500/40 text-amber-600 dark:text-amber-400"
+                                  : "text-muted-foreground"
+                              }`}
+                            >
+                              {ord.cutleryRequired ? "Cutlery: Required" : "No Cutlery"}
+                            </Badge>
                           </div>
                         )}
                       </TableCell>

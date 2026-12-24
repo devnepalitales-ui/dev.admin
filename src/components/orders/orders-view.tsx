@@ -115,6 +115,7 @@ function exportOrdersToCsv(orders: Order[], dateDisplay: string) {
     "Payment Mode",
     "Payment Status",
     "Dispatch Slot",
+    "Cutlery",
     "Customer Notes",
   ];
 
@@ -185,6 +186,13 @@ function exportOrdersToCsv(orders: Order[], dateDisplay: string) {
       escapeCsv(o.payment?.paymentMode || o.payment?.mode || o.payment?.provider || "Online"),
       escapeCsv(o.payment?.status || "PAID"),
       escapeCsv(o.dispatchSlot?.label || o.dispatchDate || ""),
+      escapeCsv(
+        typeof o.cutleryRequired === "boolean"
+          ? o.cutleryRequired
+            ? "Required"
+            : "Not Required"
+          : "—",
+      ),
       escapeCsv(o.notes || ""),
     ].join(",");
   });
@@ -471,6 +479,13 @@ export function OrdersView({
             </div>`
           : "";
 
+        const cutleryHtml =
+          typeof o.cutleryRequired === "boolean"
+            ? `<div style="margin-top:3px;font-size:9.5px;font-weight:700;color:${o.cutleryRequired ? "#b91c1c" : "#065f46"};">
+                Cutlery: ${o.cutleryRequired ? "YES (Required)" : "NO (Not Required)"}
+              </div>`
+            : "";
+
         return `
           <tr style="page-break-inside:avoid;">
             <td style="padding:7px 5px;border-bottom:1px solid #e5e7eb;vertical-align:top;white-space:nowrap;">
@@ -485,6 +500,7 @@ export function OrdersView({
               <div style="font-size:10px;color:#4b5563;margin-top:2px;line-height:1.2;">
                 <strong>${isPickup ? "Pickup:" : "Delivery:"}</strong> ${formattedAddress}
               </div>
+              ${cutleryHtml}
               ${notesHtml}
             </td>
             <td style="padding:7px 5px;border-bottom:1px solid #e5e7eb;vertical-align:top;">
@@ -1173,6 +1189,15 @@ export function OrdersView({
                           {order.dispatchSlot?.label && (
                             <div className="text-[9.5px] text-muted-foreground mt-1">
                               {order.dispatchSlot.label}
+                            </div>
+                          )}
+                          {typeof order.cutleryRequired === "boolean" && (
+                            <div
+                              className={`text-[10px] font-semibold mt-1 ${
+                                order.cutleryRequired ? "text-amber-500" : "text-muted-foreground"
+                              }`}
+                            >
+                              {order.cutleryRequired ? "Cutlery: Yes" : "No Cutlery"}
                             </div>
                           )}
                         </TableCell>

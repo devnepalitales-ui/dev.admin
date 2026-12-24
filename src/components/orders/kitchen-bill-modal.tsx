@@ -90,6 +90,12 @@ export function KitchenBillModal({ orderId, open, onOpenChange }: KitchenBillMod
         .replace(/"/g, "&quot;");
     const addressNote = (b.customer.note || "").trim();
     const customerOrderNote = (b.order.notes || "").trim();
+    const cutleryLabel =
+      typeof b.order.cutleryRequired === "boolean"
+        ? b.order.cutleryRequired
+          ? "YES (REQUIRED)"
+          : "NO (NOT REQUIRED)"
+        : null;
 
     const itemsHtml = b.items
       .map((item) => {
@@ -254,6 +260,11 @@ export function KitchenBillModal({ orderId, open, onOpenChange }: KitchenBillMod
               ${
                 customerOrderNote && customerOrderNote !== addressNote
                   ? `<tr><td colspan="2" style="text-align: left; font-size: 10px; padding-top: 3px; font-weight: 800; color: #000000;">Customer Note: ${escapeHtml(customerOrderNote)}</td></tr>`
+                  : ""
+              }
+              ${
+                cutleryLabel
+                  ? `<tr><td colspan="2" style="text-align: left; font-size: 11px; padding-top: 3px; font-weight: 900; color: #000000;">CUTLERY: ${cutleryLabel}</td></tr>`
                   : ""
               }
             </table>
@@ -468,6 +479,19 @@ export function KitchenBillModal({ orderId, open, onOpenChange }: KitchenBillMod
                   <tr>
                     <td colSpan={2} className="text-left text-[10px] font-bold text-black bg-amber-100/80 border border-amber-400/60 rounded px-1.5 py-0.5 mt-1">
                       Customer Note: {bill.order.notes}
+                    </td>
+                  </tr>
+                )}
+                {typeof bill.order.cutleryRequired === "boolean" && (
+                  <tr>
+                    <td
+                      colSpan={2}
+                      className="text-left text-[10.5px] font-extrabold text-black pt-1"
+                    >
+                      CUTLERY:{" "}
+                      {bill.order.cutleryRequired
+                        ? "YES (REQUIRED)"
+                        : "NO (NOT REQUIRED)"}
                     </td>
                   </tr>
                 )}

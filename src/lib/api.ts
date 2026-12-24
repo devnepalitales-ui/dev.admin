@@ -810,6 +810,7 @@ export interface Order {
   discount: number;
   totalAmount: number;
   notes?: string;
+  cutleryRequired?: boolean;
   source?: "online" | "admin_kot";
   kotNumber?: string;
   status: OrderStatus;
@@ -916,6 +917,7 @@ export interface KitchenBill {
     dispatchDate?: string;
     dispatchSlot?: string;
     notes?: string;
+    cutleryRequired?: boolean;
   };
   customer: {
     name: string;
@@ -1315,6 +1317,7 @@ export interface InventoryPrepOrder {
     addons?: string[];
   }>;
   notes?: string;
+  cutleryRequired?: boolean;
   totalAmount: number;
   deliveryAddress: string;
 }
@@ -1331,6 +1334,7 @@ export interface InventoryPrepResponse {
     nonVegPortions: number;
     deliveryOrders: number;
     pickupOrders: number;
+    cutleryRequiredOrders?: number;
     totalAddons: number;
     totalRevenue: number;
   };
@@ -1384,6 +1388,7 @@ export interface CreateKotOrderPayload {
   discount?: number;
   deliveryFee?: number;
   notes?: string;
+  cutleryRequired?: boolean;
   syncWithOrderWindow?: boolean;
   dispatchDate?: string;
   dispatchSlotId?: string;
